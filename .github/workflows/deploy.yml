@@ -1,0 +1,61 @@
+name: Deploy Supertronick VPS
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Actualizar VPS
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Conectar y desplegar en VPS por SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          command_timeout: 10m
+          script: |
+            set -e
+            cd /opt/supertronick
+
+            PREV_COMMIT=$(git rev-parse HEAD)
+            git fetch origin main
+            git reset --hard origin/main
+            NEW_COMMIT=$(git rev-parse HEAD)
+
+            CHANGED_FILES=$(git diff --name-only "$PREV_COMMIT" "$NEW_COMMIT" || true)
+            echo "Archivos modificados:"
+            echo "$CHANGED_FILES"
+
+            # Si cambió el frontend (admin/), recompilar dist/ sin tocar admin/.env
+            if echo "$CHANGED_FILES" | grep -q "^admin/"; then
+              echo ">>> Compilando frontend admin/dist..."
+              docker run --rm -v /opt/supertronick/admin:/app -w /app node:20-alpine \
+                sh -c "corepack enable && pnpm install --frozen-lockfile && pnpm build"
+            fi
+
+            # Si cambió el backend (api/), migrar y refrescar cachés de Laravel
+            if echo "$CHANGED_FILES" | grep -q "^api/"; then
+              echo ">>> Actualizando backend Laravel..."
+              if echo "$CHANGED_FILES" | grep -qE "^api/(Dockerfile|composer\.(json|lock))"; then
+                docker compose up -d --build api
+              fi
+              docker exec supertronick-api sh -c "
+                php artisan migrate --force &&
+                php artisan config:cache &&
+                php artisan route:cache
+              "
+            fi
+
+            # Recargar Nginx
+            docker compose restart nginx
+            docker compose ps
