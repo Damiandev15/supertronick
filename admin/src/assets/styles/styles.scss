@@ -1,0 +1,61 @@
+// Write your overrides
+
+// Fondo degradado Supertronick en modo oscuro (capa GPU fija para scroll fluido 60fps)
+.v-theme--dark .layout-wrapper.layout-nav-type-vertical,
+.v-theme--dark .layout-wrapper.layout-nav-type-horizontal {
+  position: relative;
+  background: #0e1218;
+}
+
+.v-theme--dark .layout-wrapper.layout-nav-type-vertical::before,
+.v-theme--dark .layout-wrapper.layout-nav-type-horizontal::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at top right, rgba(131, 222, 95, 0.14), transparent 36%),
+    radial-gradient(circle at bottom left, rgba(131, 222, 95, 0.08), transparent 40%);
+  will-change: transform;
+}
+
+.v-theme--dark .layout-wrapper .layout-content-wrapper {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+// Selector moderno Venta / Cotización
+.st-doc-option {
+  border: 1.5px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  background: rgba(var(--v-theme-surface), 1);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: rgba(var(--v-theme-primary), 0.55);
+  }
+
+  &.is-active {
+    border-color: rgb(var(--v-theme-primary));
+    background: rgba(var(--v-theme-primary), 0.1);
+    box-shadow: 0 4px 16px rgba(var(--v-theme-primary), 0.16);
+  }
+}
+
+// Responsividad móvil global para tablas y contenedores del dashboard
+@media (max-width: 768px) {
+  .v-table > .v-table__wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .v-card-title {
+    white-space: normal;
+  }
+
+  .layout-page-content {
+    padding-inline: 12px !important;
+  }
+}

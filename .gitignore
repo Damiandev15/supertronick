@@ -1,0 +1,23 @@
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs & temp
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Database dumps (do not commit to GitHub)
+*.sql
+
+# Build & dependencies safety net
+node_modules/
+vendor/
+dist/

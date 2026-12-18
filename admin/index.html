@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#83DE5F" />
+  <meta name="description" content="Supertronick — Elite Sound. Tienda especializada en audio profesional, car audio, plantas, bajos y tecnología con precios en USD y Bolívares (tasa oficial BCV)." />
+  <meta name="keywords" content="Supertronick, audio profesional, car audio, plantas, bajos, cornetas, sonido Venezuela, JBL, Sony, Bose, Samsung, LG, Panasonic, tasa BCV" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="Supertronick — Elite Sound" />
+  <link rel="canonical" href="https://supertronick.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_VE" />
+  <meta property="og:site_name" content="Supertronick — Elite Sound" />
+  <meta property="og:url" content="https://supertronick.com/" />
+  <meta property="og:title" content="Supertronick — Elite Sound | Audio Profesional y Catálogo Digital" />
+  <meta property="og:description" content="Explora equipos de sonido, car audio, combos y ofertas actualizadas en Dólares y Bolívares a tasa BCV. Consulta disponibilidad por WhatsApp." />
+  <meta property="og:image" content="/og-supertronick.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Supertronick — Elite Sound" />
+  <meta name="twitter:description" content="Equipos de sonido, car audio y combos con precios actualizados a tasa oficial BCV." />
+  <meta name="twitter:image" content="/og-supertronick.png" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ElectronicsStore",
+      "name": "Supertronick — Elite Sound",
+      "description": "Tienda especializada en audio profesional, car audio, plantas, cornetas y tecnología con precios en USD y Bolívares a tasa oficial BCV.",
+      "currenciesAccepted": "USD, VES",
+      "paymentAccepted": "Pago Móvil, Transferencia Bancaria, Efectivo USD, Zelle, Binance USDT"
+    }
+  </script>
+  <title>Supertronick — Elite Sound | Audio Profesional y Catálogo Digital</title>
+  <link rel="stylesheet" type="text/css" href="/loader.css" />
+</head>
+
+<body>
+  <div id="app"></div>
+  <div id="loading-bg" style="transition: opacity 0.45s ease;">
+    <div class="loading-logo">
+      <!-- Logo ST Supertronick -->
+      <svg width="84" height="84" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="64" height="64" rx="14" fill="#0E1218" />
+        <rect x="2.5" y="2.5" width="59" height="59" rx="12" stroke="#83DE5F" stroke-width="3" />
+        <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="28" letter-spacing="-1.5">
+          <tspan fill="#83DE5F">S</tspan><tspan fill="#FFFFFF">T</tspan>
+        </text>
+      </svg>
+    </div>
+    <div class="loading">
+      <div class="effect-1 effects"></div>
+      <div class="effect-2 effects"></div>
+      <div class="effect-3 effects"></div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+  <script>
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const loader = document.getElementById('loading-bg')
+        if (!loader) return
+        loader.style.opacity = '0'
+        loader.style.pointerEvents = 'none'
+        setTimeout(() => loader.remove(), 480)
+      }, 1100)
+    })
+  </script>
+  <script>
+    const loaderColor = localStorage.getItem('supertronick-initial-loader-bg') || '#0E1218'
+    const primaryColor = localStorage.getItem('supertronick-initial-loader-color') || '#83DE5F'
+
+    if (loaderColor)
+      document.documentElement.style.setProperty('--initial-loader-bg', loaderColor)
+    if (loaderColor)
+      document.documentElement.style.setProperty('--initial-loader-bg', loaderColor)
+
+    if (primaryColor)
+      document.documentElement.style.setProperty('--initial-loader-color', primaryColor)
+  </script>
+</body>
+
+</html>

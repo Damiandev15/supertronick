@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+Allow: /catalogo
+Allow: /televisor
+Disallow: /dashboard
+Disallow: /login
+Disallow: /profile
+Disallow: /landing-admin
+Disallow: /configuration/
+Disallow: /audio/
+Disallow: /sales/
+Disallow: /purchase/
+Disallow: /product/
+Disallow: /users/
+Disallow: /roles-y-permisos
+Disallow: /kardex
+
+Sitemap: https://supertronick.com/sitemap.xml
