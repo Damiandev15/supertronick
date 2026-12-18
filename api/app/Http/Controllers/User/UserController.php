@@ -33,15 +33,15 @@ class UserController extends Controller
                     "email" => $user->email,
                     "role_id" => (int) $user->role_id,
                     "role" => [
-                        "name" => $user->role->name,
+                        "name" => $user->role?->name,
                     ],
                     "phone" => $user->phone,
                     "state" => $user->state,
                     "sucursale_id" => (int) $user->sucursale_id,
                     "sucursale" => [
-                        "name" => $user->sucursale->name,
+                        "name" => $user->sucursale?->name,
                     ],
-                    "avatar" => $user->avatar ? env("APP_URL")."storage/".$user->avatar : NULL,
+                    "avatar" => $user->avatar ? '/storage/' . ltrim($user->avatar, '/') : NULL,
                     "type_document" =>$user->type_document,
                     "n_document" =>$user->n_document,
                     "gender" =>$user->gender,
@@ -84,14 +84,14 @@ class UserController extends Controller
             ]);
         }
 
-        if($request->hasFile("imagen")){
-            $path = Storage::putFile("users",$request->file("imagen"));
-            $request->request->add(["avatar" => $path]);
+        $data = $request->except(['imagen', 'password']);
+        if ($request->hasFile("imagen")) {
+            $data["avatar"] = Storage::disk('public')->putFile("users", $request->file("imagen"));
         }
-        if($request->password){
-            $request->request->add(["password" => bcrypt($request->password)]);
+        if ($request->filled("password")) {
+            $data["password"] = bcrypt($request->password);
         }
-        $user = User::create($request->all());
+        $user = User::create($data);
         $role = Role::findOrFail($request->role_id);
         $user->assignRole($role);
 
@@ -106,14 +106,14 @@ class UserController extends Controller
                 "role_id" => (int) $user->role_id,
                 "state" => $user->state,
                 "role" => [
-                    "name" => $user->role->name,
+                    "name" => $user->role?->name,
                 ],
                 "phone" => $user->phone,
                 "sucursale_id" => (int) $user->sucursale_id,
                 "sucursale" => [
-                    "name" => $user->sucursale->name,
+                    "name" => $user->sucursale?->name,
                 ],
-                "avatar" => $user->avatar ? env("APP_URL")."storage/".$user->avatar : NULL,
+                "avatar" => $user->avatar ? '/storage/' . ltrim($user->avatar, '/') : NULL,
                 "type_document" =>$user->type_document,
                 "n_document" =>$user->n_document,
                 "gender" =>$user->gender,
@@ -148,22 +148,27 @@ class UserController extends Controller
         }
         $user = User::findOrFail($id);
 
-        if($request->hasFile("imagen")){
-            if($user->avatar){
-                Storage::delete($user->avatar);
-            }
-            $path = Storage::putFile("users",$request->file("imagen"));
-            $request->request->add(["avatar" => $path]);
-        }
-        if($request->password){
-            $request->request->add(["password" => bcrypt($request->password)]);
-        }
-        $user->update($request->all());
-        // CONTADOR -> ADMINISTRADOR DE CUENTA
-        if($request->role_id != $user->role_id){
-            $role_old =  Role::findOrFail($user->role_id);
-            $user->removeRole($role_old);
+        $oldRoleId = $user->role_id;
+        $data = $request->except(['imagen', 'password']);
 
+        if ($request->hasFile("imagen")) {
+            if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
+                Storage::disk('public')->delete($user->avatar);
+            }
+            $data["avatar"] = Storage::disk('public')->putFile("users", $request->file("imagen"));
+        }
+        if ($request->filled("password")) {
+            $data["password"] = bcrypt($request->password);
+        }
+        $user->update($data);
+
+        if ($request->filled('role_id') && (int) $request->role_id !== (int) $oldRoleId) {
+            if ($oldRoleId) {
+                $role_old = Role::find($oldRoleId);
+                if ($role_old) {
+                    $user->removeRole($role_old);
+                }
+            }
             $role_new = Role::findOrFail($request->role_id);
             $user->assignRole($role_new);
         }
@@ -178,15 +183,15 @@ class UserController extends Controller
                 "email" => $user->email,
                 "role_id" => (int) $user->role_id,
                 "role" => [
-                    "name" => $user->role->name,
+                    "name" => $user->role?->name,
                 ],
                 "phone" => $user->phone,
                 "state" => $user->state,
                 "sucursale_id" => (int) $user->sucursale_id,
                 "sucursale" => [
-                    "name" => $user->sucursale->name,
+                    "name" => $user->sucursale?->name,
                 ],
-                "avatar" => $user->avatar ? env("APP_URL")."storage/".$user->avatar : NULL,
+                "avatar" => $user->avatar ? '/storage/' . ltrim($user->avatar, '/') : NULL,
                 "type_document" =>$user->type_document,
                 "n_document" =>$user->n_document,
                 "gender" =>$user->gender,

@@ -59,3 +59,23 @@
     padding-inline: 12px !important;
   }
 }
+
+/* Evitar que nombres de archivo largos se salgan del VFileInput */
+.v-file-input .v-field {
+  overflow: hidden;
+}
+
+.v-file-input .v-field__input {
+  overflow: hidden;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.v-file-input .v-file-input__text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  min-width: 0;
+}
