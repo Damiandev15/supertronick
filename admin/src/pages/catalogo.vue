@@ -1381,16 +1381,47 @@ onBeforeUnmount(() => {
 
 @media (max-width: 600px) {
   .st-container {
-    padding: 0 16px;
+    padding: 0 14px;
+  }
+
+  .st-nav-inner {
+    padding: 10px 0;
+    gap: 8px;
+  }
+
+  .st-nav-logo :deep(img) {
+    height: 28px !important;
+    width: auto !important;
+  }
+
+  .st-nav-link {
+    padding: 6px 10px;
+    font-size: 0.82rem;
+  }
+
+  .st-rate-pill {
+    font-size: 0.78rem;
+    padding: 5px 12px;
   }
 
   .st-catalog {
-    padding: 28px 0 96px;
+    padding: 24px 0 48px;
   }
 
   .st-catalog-bar {
     flex-direction: column;
     align-items: stretch;
+    gap: 12px;
+  }
+
+  .st-catalog-bar .st-search {
+    min-width: 0 !important;
+    flex: 1 1 auto;
+  }
+
+  .st-footer {
+    padding-bottom: 92px;
+    padding-right: 72px;
   }
 
   .st-compare-bar {

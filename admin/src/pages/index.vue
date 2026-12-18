@@ -2103,11 +2103,36 @@ onBeforeUnmount(() => {
 
 @media (max-width: 600px) {
   .st-container {
-    padding: 0 16px;
+    padding: 0 14px;
+  }
+
+  .st-nav-inner {
+    padding: 10px 0;
+    gap: 8px;
+  }
+
+  .st-nav-logo :deep(img) {
+    height: 28px !important;
+    width: auto !important;
+  }
+
+  .st-nav-link {
+    padding: 6px 10px;
+    font-size: 0.82rem;
+  }
+
+  .st-rate-pill {
+    font-size: 0.78rem;
+    padding: 5px 12px;
   }
 
   .st-hero {
-    padding: 52px 0 32px;
+    padding: 36px 0 28px;
+  }
+
+  .st-footer {
+    padding-bottom: 92px;
+    padding-right: 72px;
   }
 
   .st-advisor-box {
