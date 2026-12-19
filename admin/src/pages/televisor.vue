@@ -817,6 +817,5 @@ onBeforeUnmount(() => {
   .tv-image-frame {
     max-height: 100%;
   }
-  }
 }
 </style>
