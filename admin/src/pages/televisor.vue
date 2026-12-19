@@ -523,23 +523,25 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(131, 222, 95, 0.25);
+  background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.08) 0%, rgba(16, 22, 30, 0.88) 72%);
+  border: 1px solid rgba(131, 222, 95, 0.28);
   border-radius: clamp(16px, 2.2vh, 28px);
+  padding: clamp(10px, 2vh, 28px);
   overflow: hidden;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 40px rgba(131, 222, 95, 0.08);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 42px rgba(131, 222, 95, 0.1);
 }
 
 .tv-product-img {
+  width: 100%;
+  height: 100%;
   max-width: 100%;
   max-height: 100%;
-  width: auto;
-  height: auto;
   object-fit: contain;
-  padding: clamp(8px, 1.8vh, 24px);
-  image-rendering: -webkit-optimize-contrast;
+  object-position: center;
   image-rendering: auto;
-  filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.55));
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  filter: contrast(1.03) saturate(1.05) drop-shadow(0 18px 34px rgba(0, 0, 0, 0.5));
 }
 
 .tv-info-side {
