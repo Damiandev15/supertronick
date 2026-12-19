@@ -560,6 +560,20 @@
         <th class="heading-subtotal">Total</th>
       </tr>
     </thead>
+    @php
+      $currencySetting = \App\Models\Config\CurrencySetting::current();
+      $isVes = $currencySetting->base_currency === 'VES';
+      $currSym = $isVes ? 'Bs.' : '$';
+      $bcvRate = (float) $currencySetting->effectiveRate();
+      $fmtConv = function($amount) use ($isVes, $bcvRate) {
+        $val = (float) $amount;
+        if ($isVes) {
+          $usd = $bcvRate > 0 ? $val / $bcvRate : 0;
+          return '$ ' . number_format($usd, 2, ',', '.');
+        }
+        return 'Bs. ' . number_format($val * $bcvRate, 2, ',', '.');
+      };
+    @endphp
     <tbody>
         @foreach ($sale->sale_details as $sale_detail)
             <tr>
@@ -569,8 +583,8 @@
                     Categoria: {{$sale_detail->product->product_categorie->title}}<br>
                     Descripción: {{$sale_detail->description}}
                 </td>
-                <td class="right">{{$sale_detail->subtotal}} PEN</td>
-                <td class="bold">{{$sale_detail->total}} PEN</td>
+                <td class="right">{{$currSym}} {{number_format($sale_detail->subtotal, 2, ',', '.')}}</td>
+                <td class="bold">{{$currSym}} {{number_format($sale_detail->total, 2, ',', '.')}}</td>
             </tr>
         @endforeach
     </tbody>
@@ -591,7 +605,7 @@
             <div>
                 METODO DE PAGO: <strong> 
                     @if ($sale->first_payment)
-                        {{$sale->first_payment->method_payment}}  {{$sale->first_payment->amount}} PEN 
+                        {{$sale->first_payment->method_payment}}  {{$currSym}} {{number_format($sale->first_payment->amount, 2, ',', '.')}}
                     @endif
                 </strong>
             </div>
@@ -600,15 +614,17 @@
 
         <td class="payment-info">
             <div class="large total">
-                TOTAL: {{$sale->total}} PEN
+                TOTAL: {{$currSym}} {{number_format($sale->total, 2, ',', '.')}}
                 <br>
-                DESCUENTO: - {{$sale->discount}} PEN
+                <span style="font-size: 11px; color: #555;">≈ {{$fmtConv($sale->total)}} (Tasa BCV: {{number_format($bcvRate, 2, ',', '.')}})</span>
+                <br>
+                DESCUENTO: - {{$currSym}} {{number_format($sale->discount, 2, ',', '.')}}
             </div>
             <div>
-              ADELANTADO: <strong>{{$sale->paid_out}} PEN</strong>
+              ADELANTADO: <strong>{{$currSym}} {{number_format($sale->paid_out, 2, ',', '.')}}</strong>
             </div>
             <div>
-              SALDO: <strong>{{$sale->debt}} PEN</strong>
+              SALDO: <strong>{{$currSym}} {{number_format($sale->debt, 2, ',', '.')}}</strong>
             </div>
         </td>
     </tbody>

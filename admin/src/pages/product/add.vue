@@ -4,6 +4,13 @@ import {
   useFileDialog,
   useObjectUrl,
 } from '@vueuse/core'
+import { useCurrency } from '../../composables/useCurrency'
+
+const { fetchCurrency, formatPriceWithConversion } = useCurrency()
+
+onMounted(() => {
+  fetchCurrency()
+})
 const dropZoneRef = ref()
 const fileData = ref([])
 const { open, onChange } = useFileDialog({ accept: 'image/*',multiple:false })
@@ -815,7 +822,12 @@ definePage({ meta: { permission: 'register_product', } });
                     {{ product_wallet.type_client_name }}
                   </td>
                   <td>
-                    {{ product_wallet.price }} PEN
+                    <div class="font-weight-semibold">
+                      {{ formatPriceWithConversion(product_wallet.price).primary }}
+                    </div>
+                    <div class="text-caption text-medium-emphasis">
+                      ≈ {{ formatPriceWithConversion(product_wallet.price).secondary }}
+                    </div>
                   </td>
                   <td>
                     <IconBtn
