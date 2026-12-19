@@ -27,7 +27,7 @@ const name = ref(null);
 const surname  = ref(null);
 const email  = ref(null);
 const phone  = ref(null);
-const type_document  = ref('Cédula');
+const type_document  = ref('CÃ©dula de identidad');
 const n_document  = ref(null);
 const role_id  = ref(null);
 const sucursale_id  = ref(null);
@@ -260,10 +260,7 @@ onMounted(() => {
             >
                 <VSelect
                     :items="[
-                        'Cédula',
-                        'PASAPORTE',
-                        'CARNET DE EXTRANJERIA',
-                        'TARJETA MILITAR'
+                        'CÃ©dula de identidad',
                     ]"
                     v-model="type_document"
                     label="Tipo de documento"

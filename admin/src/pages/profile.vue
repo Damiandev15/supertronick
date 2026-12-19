@@ -25,7 +25,7 @@ const form = ref({
   surname: '',
   email: '',
   phone: '',
-  type_document: 'Cédula',
+  type_document: 'Cédula de identidad',
   n_document: '',
   gender: 'M',
   role_name: '',
@@ -54,7 +54,7 @@ const loadProfile = async () => {
       surname: u.surname || '',
       email: u.email || '',
       phone: u.phone || '',
-      type_document: u.type_document || 'Cédula',
+      type_document: u.type_document || 'Cédula de identidad',
       n_document: u.n_document || '',
       gender: u.gender || 'M',
       role_name: u.role?.name || '',
@@ -312,7 +312,7 @@ onMounted(() => {
                   <VSelect
                     v-model="form.type_document"
                     label="Tipo de documento"
-                    :items="['Cédula', 'RIF', 'Pasaporte']"
+                    :items="['Cédula de identidad']"
                   />
                 </VCol>
                 <VCol

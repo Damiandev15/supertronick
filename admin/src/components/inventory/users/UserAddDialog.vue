@@ -23,7 +23,7 @@ const name = ref(null);
 const surname  = ref(null);
 const email  = ref(null);
 const phone  = ref(null);
-const type_document  = ref('Cédula');
+const type_document  = ref('CÃ©dula de identidad');
 const n_document  = ref(null);
 const role_id  = ref(null);
 const sucursale_id  = ref(null);
@@ -135,7 +135,7 @@ const store = async() => {
       FILE_AVATAR.value = null;
       IMAGEN_PREVIZUALIZA.value = null;
       gender.value = null;
-      type_document.value = 'Cédula';
+      type_document.value = 'CÃ©dula de identidad';
       n_document.value = '';
       warning.value = null;
       error_exits.value = null;
@@ -248,10 +248,7 @@ const dialogVisibleUpdate = val => {
             >
                 <VSelect
                     :items="[
-                        'Cédula',
-                        'PASAPORTE',
-                        'CARNET DE EXTRANJERIA',
-                        'TARJETA MILITAR'
+                        'CÃ©dula de identidad',
                     ]"
                     v-model="type_document"
                     label="Tipo de documento"
