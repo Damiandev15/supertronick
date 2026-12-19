@@ -42,7 +42,7 @@ class ProductWalletController extends Controller
                 "type_client_name" => $product_wallet->type_client == 1 ? 'Cliente Final' : 'Cliente Empresa',
                 "sucursale_id" => $product_wallet->sucursale_id,
                 "sucursale" => $product_wallet->sucursale ? [
-                    "name" => $product_wallet->sucursale->name,
+                    "name" => $product_wallet->sucursale?->name,
                 ] : NULL,
                 "unit_id" => $product_wallet->unit_id,
                 "unit" => [
@@ -99,7 +99,7 @@ class ProductWalletController extends Controller
                 "type_client_name" => $product_wallet->type_client == 1 ? 'Cliente Final' : 'Cliente Empresa',
                 "sucursale_id" => $product_wallet->sucursale_id,
                 "sucursale" => $product_wallet->sucursale ? [
-                    "name" => $product_wallet->sucursale->name,
+                    "name" => $product_wallet->sucursale?->name,
                 ] : NULL,
                 "unit_id" => $product_wallet->unit_id,
                 "unit" => [

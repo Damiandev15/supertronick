@@ -24,7 +24,7 @@ class ProductCategorieController extends Controller
                     "id" => $categorie->id,
                     "title" => $categorie->title,
                     "state" => (int) $categorie->state,
-                    "imagen" => $categorie->imagen ? env("APP_URL")."storage/".$categorie->imagen : NULL,
+                    "imagen" => $categorie->imagen ? '/storage/'.ltrim($categorie->imagen, '/') : NULL,
                     "created_at" => $categorie->created_at->format("Y-m-d h:i A"),
                 ];
             }),
@@ -45,7 +45,7 @@ class ProductCategorieController extends Controller
         }
 
         if($request->hasFile("image")){
-            $path = Storage::putFile("categories",$request->file("image"));
+            $path = Storage::disk('public')->putFile("categories",$request->file("image"));
             $request->request->add(["imagen" => $path]);
         }
         $categorie = ProductCategorie::create($request->all());
@@ -56,7 +56,7 @@ class ProductCategorieController extends Controller
                 "id" => $categorie->id,
                 "title" => $categorie->title,
                 "state" => (int) $categorie->state,
-                "imagen" => $categorie->imagen ? env("APP_URL")."storage/".$categorie->imagen : NULL,
+                "imagen" => $categorie->imagen ? '/storage/'.ltrim($categorie->imagen, '/') : NULL,
                 "created_at" => $categorie->created_at->format("Y-m-d h:i A"),
             ],
         ]);
@@ -87,7 +87,7 @@ class ProductCategorieController extends Controller
             if($categorie->imagen){
                 Storage::delete($categorie->imagen);
             }
-            $path = Storage::putFile("categories",$request->file("image"));
+            $path = Storage::disk('public')->putFile("categories",$request->file("image"));
             $request->request->add(["imagen" => $path]);
         }
         $categorie->update($request->all());
@@ -98,7 +98,7 @@ class ProductCategorieController extends Controller
                 "id" => $categorie->id,
                 "title" => $categorie->title,
                 "state" => (int) $categorie->state,
-                "imagen" => $categorie->imagen ? env("APP_URL")."storage/".$categorie->imagen : NULL,
+                "imagen" => $categorie->imagen ? '/storage/'.ltrim($categorie->imagen, '/') : NULL,
                 "created_at" => $categorie->created_at->format("Y-m-d h:i A"),
             ],
         ]);

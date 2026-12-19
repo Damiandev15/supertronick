@@ -27,7 +27,7 @@ class PurchaseResource extends JsonResource
             ],
             "sucursale_id" => $this->resource->sucursale_id,
             "sucursale" => [
-                "name" => $this->resource->sucursale->name,
+                "name" => $this->resource->sucursale?->name,
             ],
             "date_emision" => Carbon::parse($this->resource->date_emision)->format("Y-m-d"),
             "state" => $this->resource->state,

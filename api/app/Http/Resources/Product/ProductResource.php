@@ -60,7 +60,7 @@ class ProductResource extends JsonResource
                     "type_client_name" => $wallet->type_client == 1 ? 'Cliente Final' : 'Cliente Empresa',
                     "sucursale_id" => $wallet->sucursale_id,
                     "sucursale" => $wallet->sucursale ? [
-                        "name" => $wallet->sucursale->name,
+                        "name" => $wallet->sucursale?->name,
                     ] : NULL,
                     "unit_id" => $wallet->unit_id,
                     "unit" => [

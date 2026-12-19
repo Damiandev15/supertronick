@@ -29,7 +29,7 @@ class ProviderController extends Controller
                     "phone" => $provider->phone,
                     "address" => $provider->address,
                     "state" => (int) $provider->state,
-                    "imagen" => $provider->imagen ? env("APP_URL")."storage/".$provider->imagen : NULL,
+                    "imagen" => $provider->imagen ? '/storage/'.ltrim($provider->imagen, '/') : NULL,
                     "created_at" => $provider->created_at->format("Y-m-d h:i A"),
                 ];
             }),
@@ -50,7 +50,7 @@ class ProviderController extends Controller
         }
 
         if($request->hasFile("image")){
-            $path = Storage::putFile("providers",$request->file("image"));
+            $path = Storage::disk('public')->putFile("providers",$request->file("image"));
             $request->request->add(["imagen" => $path]);
         }
         $provider = Provider::create($request->all());
@@ -65,7 +65,7 @@ class ProviderController extends Controller
                 "phone" => $provider->phone,
                 "address" => $provider->address,
                 "state" => (int) $provider->state,
-                "imagen" => $provider->imagen ? env("APP_URL")."storage/".$provider->imagen : NULL,
+                "imagen" => $provider->imagen ? '/storage/'.ltrim($provider->imagen, '/') : NULL,
                 "created_at" => $provider->created_at->format("Y-m-d h:i A"),
             ],
         ]);
@@ -96,7 +96,7 @@ class ProviderController extends Controller
             if($provider->imagen){
                 Storage::delete($provider->imagen);
             }
-            $path = Storage::putFile("providers",$request->file("image"));
+            $path = Storage::disk('public')->putFile("providers",$request->file("image"));
             $request->request->add(["imagen" => $path]);
         }
         $provider->update($request->all());
@@ -111,7 +111,7 @@ class ProviderController extends Controller
                 "phone" => $provider->phone,
                 "address" => $provider->address,
                 "state" => (int) $provider->state,
-                "imagen" => $provider->imagen ? env("APP_URL")."storage/".$provider->imagen : NULL,
+                "imagen" => $provider->imagen ? '/storage/'.ltrim($provider->imagen, '/') : NULL,
                 "created_at" => $provider->created_at->format("Y-m-d h:i A"),
             ],
         ]);

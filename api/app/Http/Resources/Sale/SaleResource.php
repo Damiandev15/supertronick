@@ -29,7 +29,7 @@ class SaleResource extends JsonResource
             "type_client"  => $this->resource->type_client,
             "sucursale_id"  => $this->resource->sucursale_id,
             "sucursale" => [
-                "name" => $this->resource->sucursale->name,
+                "name" => $this->resource->sucursale?->name,
             ],
             "subtotal"  => $this->resource->subtotal,
             "discount"  => $this->resource->discount,
