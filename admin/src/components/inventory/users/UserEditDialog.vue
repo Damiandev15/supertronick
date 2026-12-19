@@ -65,7 +65,7 @@ const update = async() => {
     }, 50);
     return;
   }
-  if(!email.value && !isSuperAdminRole.value){
+  if(!email.value){
     setTimeout(() => {
       warning.value = "Se debe llenar el correo del usuario";
     }, 50);
@@ -113,6 +113,7 @@ const update = async() => {
   if (surname.value !== null && surname.value !== undefined) {
     formData.append("surname", surname.value);
   }
+  formData.append("email", email.value);
   if (password.value) {
     formData.append("password", password.value);
   }
@@ -120,7 +121,6 @@ const update = async() => {
     formData.append("imagen", FILE_AVATAR.value);
   }
   if (!isSuperAdminRole.value) {
-    formData.append("email", email.value);
     formData.append("role_id", role_id.value);
     if (sucursale_id.value) {
       formData.append("sucursale_id", sucursale_id.value);
@@ -248,7 +248,6 @@ onMounted(() => {
             </VCol>
 
             <VCol
-              v-if="!isSuperAdminRole"
               cols="6"
             >
               <VTextField
