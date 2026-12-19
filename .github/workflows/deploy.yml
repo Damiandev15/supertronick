@@ -43,13 +43,17 @@ jobs:
                 sh -c "corepack enable && pnpm install --frozen-lockfile && pnpm build"
             fi
 
-            # Si cambió el backend (api/), migrar y refrescar cachés de Laravel
+            # Si cambió el backend (api/), reconstruir imagen, asegurar .env/permisos, migrar y cachear
             if echo "$CHANGED_FILES" | grep -q "^api/"; then
               echo ">>> Actualizando backend Laravel..."
-              if echo "$CHANGED_FILES" | grep -qE "^api/(Dockerfile|composer\.(json|lock))"; then
-                docker compose up -d --build api
+              docker compose up -d --build api
+              if [ -s /opt/supertronick/api/.env ]; then
+                docker cp /opt/supertronick/api/.env supertronick-api:/var/www/html/.env
               fi
               docker exec supertronick-api sh -c "
+                mkdir -p storage/app/public/users storage/app/public/catalog storage/app/public/products storage/app/public/categories storage/app/public/providers &&
+                chown -R www-data:www-data storage/app/public &&
+                chmod -R 775 storage/app/public &&
                 php artisan migrate --force &&
                 php artisan config:cache &&
                 php artisan route:cache
