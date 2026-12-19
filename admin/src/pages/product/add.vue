@@ -6,7 +6,7 @@ import {
 } from '@vueuse/core'
 import { useCurrency } from '../../composables/useCurrency'
 
-const { fetchCurrency, formatPriceWithConversion } = useCurrency()
+const { currency, fetchCurrency, formatPriceWithConversion } = useCurrency()
 
 onMounted(() => {
   fetchCurrency()
@@ -396,7 +396,7 @@ definePage({ meta: { permission: 'register_product', } });
                 md="4"
               >
                 <VTextField
-                  label="Precio (Cliente Final) USD:"
+                  :label="`Precio (Cliente Final) ${currency.base_currency || 'USD'}:`"
                   v-model="product.price_general"
                   placeholder="$ 50"
                 />
@@ -407,7 +407,7 @@ definePage({ meta: { permission: 'register_product', } });
                 md="4"
               >
                 <VTextField
-                  label="Precio (Cliente Empresa) USD:"
+                  :label="`Precio (Cliente Empresa) ${currency.base_currency || 'USD'}:`"
                   v-model="product.price_company"
                   placeholder="$ 100"
                 />

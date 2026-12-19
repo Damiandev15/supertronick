@@ -1,4 +1,11 @@
 <script setup>
+import { useCurrency } from '../../composables/useCurrency'
+
+const { currency, fetchCurrency } = useCurrency()
+
+onMounted(() => {
+  fetchCurrency()
+})
 
     const isClientSearchDialogVisible = ref(false);
     const isClientFinalAddDialogVisible = ref(false);
@@ -830,7 +837,7 @@
                                 <td>$ {{ subtotal_original }}</td>
                             </tr>
                             <tr>
-                                <td>Total (USD)</td>
+                                <td>Total ({{ currency.base_currency || 'USD' }})</td>
                                 <td>
                                     <strong>$ {{ total_all }}</strong>
                                     <CurrencyBadge :amount="total_all" />

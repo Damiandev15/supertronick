@@ -1,4 +1,11 @@
 <script setup>
+import { useCurrency } from '../../composables/useCurrency'
+
+const { currency, fetchCurrency } = useCurrency()
+
+onMounted(() => {
+  fetchCurrency()
+})
 
     const user = localStorage.getItem("user") ? JSON.parse(localStorage.getItem("user")) : null;
 
@@ -499,7 +506,7 @@
                                 </td>
                                 <td>
                                     <VTextField
-                                        label="Total (USD)"
+                                        :label="`Total (${currency.base_currency || 'USD'})`"
                                         placeholder=""
                                         type="number"
                                         v-model="total"
