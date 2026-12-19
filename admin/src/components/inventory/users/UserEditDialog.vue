@@ -59,19 +59,19 @@ const update = async() => {
     }, 50);
     return;
   }
-  if(!surname.value){
+  if(!surname.value && !isSuperAdminRole.value){
     setTimeout(() => {
       warning.value = "Se debe llenar el apellido del usuario";
     }, 50);
     return;
   }
-  if(!email.value){
+  if(!email.value && !isSuperAdminRole.value){
     setTimeout(() => {
       warning.value = "Se debe llenar el correo del usuario";
     }, 50);
     return;
   }
-  if(!role_id.value){
+  if(!role_id.value && !isSuperAdminRole.value){
     setTimeout(() => {
       warning.value = "Se debe llenar el rol del usuario";
     }, 50);
@@ -83,13 +83,13 @@ const update = async() => {
     }, 50);
     return;
   }
-  if(!phone.value){
+  if(!phone.value && !isSuperAdminRole.value){
     setTimeout(() => {
       warning.value = "Se debe llenar la telefono del usuario";
     }, 50);
     return;
   }
-  if(!gender.value){
+  if(!gender.value && !isSuperAdminRole.value){
     setTimeout(() => {
       warning.value = "Se debe seleccionar un genero para el usuario";
     }, 50);
@@ -109,27 +109,31 @@ const update = async() => {
     //   }
   
   let formData = new FormData();
-  formData.append("name",name.value);
-  formData.append("surname",surname.value);
-  formData.append("email",email.value);
-  formData.append("role_id",role_id.value);
-  if (sucursale_id.value) {
-    formData.append("sucursale_id", sucursale_id.value);
+  formData.append("name", name.value);
+  if (surname.value !== null && surname.value !== undefined) {
+    formData.append("surname", surname.value);
   }
-  formData.append("gender",gender.value);
-  if(password.value){
-    formData.append("password",password.value);
+  if (password.value) {
+    formData.append("password", password.value);
   }
-  formData.append("phone",phone.value);
-  if(FILE_AVATAR.value){
-    formData.append("imagen",FILE_AVATAR.value);
+  if (FILE_AVATAR.value) {
+    formData.append("imagen", FILE_AVATAR.value);
   }
-  formData.append("state",state.value);
-  if(type_document.value){
-    formData.append("type_document",type_document.value);
-  }
-  if(n_document.value){
-    formData.append("n_document",n_document.value);
+  if (!isSuperAdminRole.value) {
+    formData.append("email", email.value);
+    formData.append("role_id", role_id.value);
+    if (sucursale_id.value) {
+      formData.append("sucursale_id", sucursale_id.value);
+    }
+    formData.append("gender", gender.value);
+    formData.append("phone", phone.value);
+    formData.append("state", state.value);
+    if (type_document.value) {
+      formData.append("type_document", type_document.value);
+    }
+    if (n_document.value) {
+      formData.append("n_document", n_document.value);
+    }
   }
   try {
     const resp = await $api("users/"+props.selectedUser.id,{
@@ -244,6 +248,7 @@ onMounted(() => {
             </VCol>
 
             <VCol
+              v-if="!isSuperAdminRole"
               cols="6"
             >
               <VTextField
@@ -254,6 +259,7 @@ onMounted(() => {
             </VCol>
 
             <VCol
+              v-if="!isSuperAdminRole"
               cols="6"
             >
               <VTextField
@@ -266,6 +272,7 @@ onMounted(() => {
 
 
             <VCol
+              v-if="!isSuperAdminRole"
               cols="6"
             >
                 <VSelect
@@ -280,6 +287,7 @@ onMounted(() => {
             </VCol>
 
             <VCol
+              v-if="!isSuperAdminRole"
               cols="6"
             >
               <VTextField
@@ -291,6 +299,7 @@ onMounted(() => {
             </VCol>
 
             <VCol
+              v-if="!isSuperAdminRole"
               cols="6"
             >
                 <VSelect
@@ -305,6 +314,7 @@ onMounted(() => {
             </VCol>
 
             <VCol
+              v-if="!isSuperAdminRole"
               cols="6"
             >
                 <VSelect
@@ -319,6 +329,7 @@ onMounted(() => {
             </VCol>
 
             <VCol
+              v-if="!isSuperAdminRole"
               cols="6"
             >
               <VRadioGroup v-model="gender">
@@ -334,6 +345,7 @@ onMounted(() => {
             </VCol>
 
             <VCol
+              v-if="!isSuperAdminRole"
               cols="6"
             >
                 <VSelect

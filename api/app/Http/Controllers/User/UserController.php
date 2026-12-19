@@ -142,17 +142,20 @@ class UserController extends Controller
         // laravest@gmail.com
         // Jaico Mendoza
         // Jose
-        $is_user_exists = User::where("email",$request->email)->where("id","<>",$id)->first();//
-        if($is_user_exists){
-            return response()->json([
-                "message" => 403,
-                "message_text" => "EL USUARIO YA EXISTE"
-            ]);
+        if ($request->filled('email')) {
+            $is_user_exists = User::where("email", $request->email)->where("id", "<>", $id)->first();
+            if ($is_user_exists) {
+                return response()->json([
+                    "message" => 403,
+                    "message_text" => "EL USUARIO YA EXISTE"
+                ]);
+            }
         }
         $user = User::findOrFail($id);
 
         $oldRoleId = $user->role_id;
-        $data = $request->except(['imagen', 'password']);
+        $allowed = ['name', 'surname', 'email', 'phone', 'type_document', 'n_document', 'gender', 'role_id', 'sucursale_id', 'state'];
+        $data = $request->only($allowed);
         if (array_key_exists('sucursale_id', $data) && ($data['sucursale_id'] === '' || $data['sucursale_id'] === 'null' || $data['sucursale_id'] === 0 || $data['sucursale_id'] === '0')) {
             $data['sucursale_id'] = null;
         }
@@ -185,7 +188,7 @@ class UserController extends Controller
                 "id" => $user->id,
                 "name" => $user->name,
                 "surname" => $user->surname,
-                "full_name" => $user->name . ' ' . $user->surname,
+                "full_name" => trim($user->name . ' ' . ($user->surname ?? '')),
                 "email" => $user->email,
                 "role_id" => (int) $user->role_id,
                 "role" => [
@@ -193,15 +196,15 @@ class UserController extends Controller
                 ],
                 "phone" => $user->phone,
                 "state" => $user->state,
-                "sucursale_id" => (int) $user->sucursale_id,
+                "sucursale_id" => $user->sucursale_id ? (int) $user->sucursale_id : null,
                 "sucursale" => [
                     "name" => $user->sucursale?->name,
                 ],
                 "avatar" => $user->avatar ? '/storage/' . ltrim($user->avatar, '/') : NULL,
-                "type_document" =>$user->type_document,
-                "n_document" =>$user->n_document,
-                "gender" =>$user->gender,
-                "created_at" => $user->created_at->format("Y-m-d h:i A"),
+                "type_document" => $user->type_document,
+                "n_document" => $user->n_document,
+                "gender" => $user->gender,
+                "created_at" => $user->created_at?->format("Y-m-d h:i A"),
             ],
         ]);
     }
