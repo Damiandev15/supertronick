@@ -532,8 +532,8 @@ onBeforeUnmount(() => {
 }
 
 .tv-product-img {
-  width: 100%;
-  height: 100%;
+  width: auto;
+  height: auto;
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
@@ -541,7 +541,7 @@ onBeforeUnmount(() => {
   image-rendering: auto;
   transform: translateZ(0);
   backface-visibility: hidden;
-  filter: contrast(1.03) saturate(1.05) drop-shadow(0 18px 34px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.5));
 }
 
 .tv-info-side {
