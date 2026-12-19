@@ -19,6 +19,10 @@
         </tr>
     </thead>
     <tbody>
+        @php
+            $currencySetting = \App\Models\Config\CurrencySetting::current();
+            $currSym = $currencySetting->base_currency === 'VES' ? 'Bs.' : '$';
+        @endphp
         @foreach ($sales as $sale)
             <tr>
                 <td>{{$sale->id}}</td>
@@ -26,12 +30,12 @@
                 <td> {{$sale->type_client == 1 ? 'CLIENTE FINAL' : 'CLIENTE EMPRESA'}} </td>
                 <td> {{$sale->user->name.' '.$sale->user->surname}} </td>
                 <td> {{$sale->sucursale->name}} </td>
-                <td> S/. {{$sale->discount}} </td>
-                <td> S/. {{$sale->subtotal}} </td>
-                <td> S/. {{$sale->igv}} </td>
-                <td> S/. {{$sale->total}} </td>
-                <td> S/. {{$sale->debt}} </td>
-                <td> S/. {{$sale->paid_out}} </td>
+                <td> {{ $currSym }} {{$sale->discount}} </td>
+                <td> {{ $currSym }} {{$sale->subtotal}} </td>
+                <td> {{ $currSym }} {{$sale->igv}} </td>
+                <td> {{ $currSym }} {{$sale->total}} </td>
+                <td> {{ $currSym }} {{$sale->debt}} </td>
+                <td> {{ $currSym }} {{$sale->paid_out}} </td>
                 <td> {{$sale->type == 1 ? 'VENTA' : 'COTIZACIÓN'}} </td>
                 {{-- ESTADO DE PAGO  --}}
                 @if ($sale->state_payment == 1)

@@ -560,7 +560,13 @@ table tr td:last-child {
             RUC: <strong> {{$purchase->provider->ruc}} </strong>
         </td>
         <td>
-            MONEDA: SOLES
+            @php
+  $currencySetting = \App\Models\Config\CurrencySetting::current();
+  $isVes = $currencySetting->base_currency === 'VES';
+  $currSym = $isVes ? 'Bs.' : '$';
+  $currLabel = $isVes ? 'BOLÍVARES (Bs.)' : 'DÓLARES (USD)';
+@endphp
+MONEDA: {{ $currLabel }}
         </td>
     </tr>
 
@@ -627,9 +633,9 @@ table tr td:last-child {
                 <td>{{$key + 1}}</td>
                 <td> {{$purchase_detail->product->title}} </td>
                 <td> {{$purchase_detail->unit->name}} </td>
-                <td> S/. {{$purchase_detail->price_unit}} </td>
+                <td> {{ $currSym }} {{$purchase_detail->price_unit}} </td>
                 <td> {{$purchase_detail->quantity}} </td>
-                <td> S/. {{$purchase_detail->total}} </td>
+                <td> {{ $currSym }} {{$purchase_detail->total}} </td>
             </tr>
         @endforeach
     </tbody>
@@ -662,7 +668,7 @@ table tr td:last-child {
                             IMPORTE:
                         </td>
                         <td >
-                          S/. {{$purchase->importe}}
+                          {{ $currSym }} {{$purchase->importe}}
                         </td>
                     </tr>
                     <tr>
@@ -670,7 +676,7 @@ table tr td:last-child {
                             IGV 18%:
                         </td>
                         <td >
-                            S/. {{$purchase->igv}}
+                            {{ $currSym }} {{$purchase->igv}}
                         </td>
                     </tr>
                     <tr>
@@ -678,7 +684,7 @@ table tr td:last-child {
                           IMPORTE TOTAL:
                         </td>
                         <td >
-                            S/. {{$purchase->total}}
+                            {{ $currSym }} {{$purchase->total}}
                         </td>
                     </tr>
                 </tbody>

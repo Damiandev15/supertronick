@@ -613,14 +613,18 @@ table tr td:last-child {
       </tr>
     </thead>
     <tbody>
-        @foreach ($transport->transport_details as $key => $transport_detail)
+        @php
+  $currencySetting = \App\Models\Config\CurrencySetting::current();
+  $currSym = $currencySetting->base_currency === 'VES' ? 'Bs.' : '$';
+@endphp
+@foreach ($transport->transport_details as $key => $transport_detail)
             <tr>
                 <td>{{$key + 1}}</td>
                 <td> {{$transport_detail->product->title}} </td>
                 <td> {{$transport_detail->unit->name}} </td>
-                <td> S/. {{$transport_detail->price_unit}} </td>
+                <td> {{ $currSym }} {{$transport_detail->price_unit}} </td>
                 <td> {{$transport_detail->quantity}} </td>
-                <td> S/. {{$transport_detail->total}} </td>
+                <td> {{ $currSym }} {{$transport_detail->total}} </td>
             </tr>
         @endforeach
     </tbody>
@@ -653,7 +657,7 @@ table tr td:last-child {
                             IMPORTE:
                         </td>
                         <td >
-                          S/. {{$transport->importe}}
+                          {{ $currSym }} {{$transport->importe}}
                         </td>
                     </tr>
                     <tr>
@@ -661,7 +665,7 @@ table tr td:last-child {
                             IGV 18%:
                         </td>
                         <td >
-                            S/. {{$transport->igv}}
+                            {{ $currSym }} {{$transport->igv}}
                         </td>
                     </tr>
                     <tr>
@@ -669,7 +673,7 @@ table tr td:last-child {
                           IMPORTE TOTAL:
                         </td>
                         <td >
-                            S/. {{$transport->total}}
+                            {{ $currSym }} {{$transport->total}}
                         </td>
                     </tr>
                 </tbody>

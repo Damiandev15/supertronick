@@ -1,5 +1,11 @@
 <script setup>
+import { useCurrency } from '../../../composables/useCurrency'
 
+const { currencySymbol, fetchCurrency } = useCurrency()
+
+onMounted(() => {
+  fetchCurrency()
+})
     const route = useRoute('transport-edit-id');
     const user = localStorage.getItem("user") ? JSON.parse(localStorage.getItem("user")) : null;
     const isTransportDetailEditDialogVisible = ref(false);
@@ -650,9 +656,9 @@
                                 </td>
                                 <td>{{ transport_detail.product.title }}</td>
                                 <td>{{ transport_detail.unit.name }}</td>
-                                <td>S/. {{ transport_detail.price_unit }}</td>
+                                <td>{{ currencySymbol }} {{ transport_detail.price_unit }}</td>
                                 <td>{{ transport_detail.quantity }}</td>
-                                <td>S/. {{ transport_detail.total }}</td>
+                                <td>{{ currencySymbol }} {{ transport_detail.total }}</td>
                                 <td>
                                     <IconBtn
                                         size="small"

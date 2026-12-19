@@ -1,4 +1,11 @@
 <script setup>
+import { useCurrency } from '../../../composables/useCurrency'
+
+const { currencySymbol, fetchCurrency } = useCurrency()
+
+onMounted(() => {
+  fetchCurrency()
+})
     const route = useRoute('purchase-edit-id');
     const user = localStorage.getItem("user") ? JSON.parse(localStorage.getItem("user")) : null;
     const isPurchaseDetailDialogVisible = ref(false);
@@ -586,9 +593,9 @@
                                 </td>
                                 <td>{{ purchase_detail.product.title }}</td>
                                 <td>{{ purchase_detail.unit.name }}</td>
-                                <td>S/. {{ purchase_detail.price_unit }}</td>
+                                <td>{{ currencySymbol }} {{ purchase_detail.price_unit }}</td>
                                 <td>{{ purchase_detail.quantity }}</td>
-                                <td>S/. {{ purchase_detail.total }}</td>
+                                <td>{{ currencySymbol }} {{ purchase_detail.total }}</td>
                                 <td class="d-flex align-center"> 
                                     <IconBtn
                                         size="small"
