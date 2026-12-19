@@ -12,6 +12,7 @@ use App\Http\Controllers\Catalog\CatalogProductController;
 use App\Http\Controllers\Audio\AudioOperationsController;
 use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\Client\ClientController;
+use App\Http\Controllers\Client\ClientTypeController;
 use App\Http\Controllers\Config\ProviderController;
 use App\Http\Controllers\Config\SucursalController;
 use App\Http\Controllers\Product\ProductController;
@@ -129,6 +130,10 @@ Route::group([
     });
 
     Route::resource("clients",ClientController::class);
+    Route::get("client-types", [ClientTypeController::class, 'index']);
+    Route::post("client-types", [ClientTypeController::class, 'store']);
+    Route::put("client-types/{id}", [ClientTypeController::class, 'update']);
+    Route::delete("client-types/{id}", [ClientTypeController::class, 'destroy']);
 
     Route::get("sales/config",[SaleController::class,"config"]);
     Route::get("sales/search_client",[SaleController::class,"search_client"]);

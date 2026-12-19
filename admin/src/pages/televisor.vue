@@ -412,6 +412,9 @@ onBeforeUnmount(() => {
 .tv-screen {
   position: fixed;
   inset: 0;
+  width: 100dvw;
+  height: 100dvh;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   background: radial-gradient(circle at 18% 50%, rgba(131, 222, 95, 0.16), transparent 45%),
@@ -419,60 +422,70 @@ onBeforeUnmount(() => {
               #0a0d12;
   color: #f4f6f9;
   overflow: hidden;
-  padding: 28px 44px 20px;
+  padding: clamp(12px, 2.2vh, 32px) clamp(16px, 3vw, 52px) clamp(8px, 1.6vh, 22px);
 }
 
 .tv-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 18px;
+  gap: 12px;
+  flex-shrink: 0;
+  padding-bottom: clamp(8px, 1.5vh, 20px);
   border-bottom: 1px solid rgba(131, 222, 95, 0.22);
 }
 
+.tv-header :deep(img) {
+  height: clamp(24px, 4.2vh, 48px) !important;
+  width: auto !important;
+}
+
 .tv-subtitle {
-  font-size: 1rem;
+  font-size: clamp(0.75rem, min(1vw, 1.7vh), 1.05rem);
   color: #9aa5b5;
-  padding-left: 16px;
+  padding-left: clamp(10px, 1vw, 16px);
   border-left: 2px solid rgba(131, 222, 95, 0.5);
 }
 
 .tv-rate-chip {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 18px;
+  gap: clamp(6px, 0.7vw, 10px);
+  padding: clamp(4px, 0.75vh, 9px) clamp(10px, 1.2vw, 18px);
   border-radius: 999px;
-  font-size: 1.05rem;
+  font-size: clamp(0.75rem, min(1.05vw, 1.75vh), 1.1rem);
   background: rgba(131, 222, 95, 0.14);
   border: 1px solid rgba(131, 222, 95, 0.45);
   color: #eafce3;
+  white-space: nowrap;
 }
 
 .tv-dot {
-  width: 10px;
-  height: 10px;
+  width: clamp(7px, 0.9vh, 11px);
+  height: clamp(7px, 0.9vh, 11px);
   border-radius: 50%;
   background: #83de5f;
   box-shadow: 0 0 12px #83de5f;
 }
 
 .tv-counter {
-  font-size: 1.1rem;
+  font-size: clamp(0.78rem, min(1.1vw, 1.85vh), 1.15rem);
   font-weight: 700;
   color: #83de5f;
-  padding: 6px 14px;
+  padding: clamp(4px, 0.65vh, 7px) clamp(10px, 1vw, 14px);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.06);
+  white-space: nowrap;
 }
 
 .tv-main {
-  flex: 1;
+  flex: 1 1 0%;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 0;
-  padding: 24px 0;
+  overflow: hidden;
+  padding: clamp(10px, 1.8vh, 26px) 0;
 }
 
 .tv-center {
@@ -484,32 +497,35 @@ onBeforeUnmount(() => {
 
 .tv-slide {
   display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  gap: 56px;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+  gap: clamp(18px, 3vw, 56px);
   align-items: center;
   width: 100%;
   height: 100%;
-  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .tv-image-side {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
   height: 100%;
   min-height: 0;
+  min-width: 0;
 }
 
 .tv-image-frame {
   width: 100%;
   height: 100%;
-  max-height: 70vh;
+  max-height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(131, 222, 95, 0.25);
-  border-radius: 28px;
+  border-radius: clamp(16px, 2.2vh, 28px);
   overflow: hidden;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 40px rgba(131, 222, 95, 0.08);
 }
@@ -520,7 +536,7 @@ onBeforeUnmount(() => {
   width: auto;
   height: auto;
   object-fit: contain;
-  padding: 20px;
+  padding: clamp(8px, 1.8vh, 24px);
   image-rendering: -webkit-optimize-contrast;
   image-rendering: auto;
   filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.55));
@@ -530,23 +546,32 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 14px;
+  gap: clamp(6px, 1.35vh, 16px);
   min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
 }
 
 .tv-meta-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: clamp(6px, 0.8vw, 12px);
+}
+
+.tv-badge-pill,
+.tv-category-pill,
+.tv-stock-pill {
+  padding: clamp(3px, 0.6vh, 7px) clamp(10px, 1.1vw, 18px);
+  border-radius: 999px;
+  font-size: clamp(0.68rem, min(0.95vw, 1.55vh), 0.95rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
 }
 
 .tv-badge-pill {
-  padding: 6px 16px;
-  border-radius: 999px;
-  font-size: 0.85rem;
   font-weight: 900;
-  letter-spacing: 0.1em;
   text-transform: uppercase;
   background: #83de5f;
   color: #0e1a0a;
@@ -554,11 +579,7 @@ onBeforeUnmount(() => {
 }
 
 .tv-category-pill {
-  padding: 6px 16px;
-  border-radius: 999px;
-  font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
   text-transform: uppercase;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -568,8 +589,8 @@ onBeforeUnmount(() => {
 .tv-brand-model {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: clamp(1rem, 1.5vw, 1.3rem);
+  gap: clamp(6px, 0.8vw, 12px);
+  font-size: clamp(0.82rem, min(1.3vw, 2.2vh), 1.4rem);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -585,14 +606,6 @@ onBeforeUnmount(() => {
   font-weight: 600;
 }
 
-.tv-stock-pill {
-  padding: 6px 16px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-}
-
 .tv-stock-pill.in-stock {
   background: rgba(131, 222, 95, 0.16);
   color: #83de5f;
@@ -606,36 +619,45 @@ onBeforeUnmount(() => {
 }
 
 .tv-product-name {
-  font-size: clamp(2rem, 4vw, 3.6rem);
+  font-size: clamp(1.35rem, min(3.4vw, 5.8vh), 4.2rem);
   font-weight: 900;
   line-height: 1.06;
   color: #ffffff;
   text-transform: capitalize;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .tv-product-desc {
-  font-size: clamp(1rem, 1.5vw, 1.3rem);
-  line-height: 1.4;
+  font-size: clamp(0.82rem, min(1.3vw, 2.2vh), 1.45rem);
+  line-height: 1.35;
   color: #c2cbd8;
   white-space: pre-line;
-  max-height: 14vh;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
 .tv-specs-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(clamp(112px, 11vw, 180px), 1fr));
+  gap: clamp(6px, 0.9vh, 12px);
 }
 
 .tv-spec-card {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border-radius: 14px;
+  gap: clamp(6px, 0.8vw, 12px);
+  padding: clamp(5px, 0.9vh, 12px) clamp(8px, 1vw, 16px);
+  border-radius: clamp(10px, 1.3vh, 16px);
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(131, 222, 95, 0.22);
+  min-width: 0;
 }
 
 .tv-spec-text {
@@ -645,15 +667,18 @@ onBeforeUnmount(() => {
 }
 
 .tv-spec-label {
-  font-size: 0.72rem;
+  font-size: clamp(0.6rem, min(0.75vw, 1.25vh), 0.78rem);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   color: #9aa5b5;
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tv-spec-value {
-  font-size: clamp(0.95rem, 1.3vw, 1.18rem);
+  font-size: clamp(0.78rem, min(1.15vw, 2vh), 1.25rem);
   font-weight: 800;
   color: #f4f6f9;
   white-space: nowrap;
@@ -662,9 +687,9 @@ onBeforeUnmount(() => {
 }
 
 .tv-price-box {
-  margin-top: 4px;
-  padding: 20px 28px;
-  border-radius: 22px;
+  margin-top: clamp(2px, 0.5vh, 8px);
+  padding: clamp(10px, 1.8vh, 24px) clamp(14px, 2.2vw, 32px);
+  border-radius: clamp(14px, 2vh, 24px);
   background: linear-gradient(135deg, rgba(131, 222, 95, 0.16), rgba(131, 222, 95, 0.04));
   border: 2px solid rgba(131, 222, 95, 0.55);
   box-shadow: 0 0 36px rgba(131, 222, 95, 0.14);
@@ -674,12 +699,12 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 6px;
+  gap: 10px;
+  margin-bottom: clamp(2px, 0.5vh, 6px);
 }
 
 .tv-price-label {
-  font-size: 0.85rem;
+  font-size: clamp(0.68rem, min(0.9vw, 1.5vh), 0.9rem);
   font-weight: 700;
   letter-spacing: 0.16em;
   color: #9ce47d;
@@ -692,23 +717,23 @@ onBeforeUnmount(() => {
 }
 
 .tv-old-price {
-  font-size: 1.05rem;
+  font-size: clamp(0.8rem, min(1.1vw, 1.8vh), 1.15rem);
   color: #9aa5b5;
   text-decoration: line-through;
   font-weight: 600;
 }
 
 .tv-discount-pill {
-  padding: 2px 10px;
+  padding: 2px clamp(6px, 0.8vw, 12px);
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: clamp(0.68rem, min(0.85vw, 1.4vh), 0.85rem);
   font-weight: 800;
   background: #83de5f;
   color: #0e1a0a;
 }
 
 .tv-price-primary {
-  font-size: clamp(2.6rem, 5vw, 4.4rem);
+  font-size: clamp(1.75rem, min(4.3vw, 7.2vh), 5rem);
   font-weight: 900;
   line-height: 1;
   color: #83de5f;
@@ -717,17 +742,18 @@ onBeforeUnmount(() => {
 .tv-price-secondary {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-top: 10px;
-  font-size: clamp(1.3rem, 2.2vw, 2rem);
+  flex-wrap: wrap;
+  gap: clamp(8px, 1vw, 14px);
+  margin-top: clamp(4px, 0.9vh, 12px);
+  font-size: clamp(0.95rem, min(1.9vw, 3.1vh), 2.1rem);
   font-weight: 700;
   color: #f0f5ef;
 }
 
 .tv-bcv-tag {
-  font-size: 0.78rem;
+  font-size: clamp(0.62rem, min(0.8vw, 1.35vh), 0.85rem);
   font-weight: 800;
-  padding: 4px 10px;
+  padding: clamp(2px, 0.4vh, 5px) clamp(6px, 0.8vw, 12px);
   border-radius: 6px;
   background: #83de5f;
   color: #0e1a0a;
@@ -737,12 +763,13 @@ onBeforeUnmount(() => {
 .tv-footer {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: clamp(4px, 0.8vh, 10px);
+  flex-shrink: 0;
 }
 
 .tv-progress-track {
   width: 100%;
-  height: 6px;
+  height: clamp(4px, 0.65vh, 7px);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.12);
   overflow: hidden;
@@ -759,7 +786,7 @@ onBeforeUnmount(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.85rem;
+  font-size: clamp(0.72rem, min(0.9vw, 1.5vh), 0.92rem);
   color: #8e99aa;
 }
 
@@ -778,16 +805,18 @@ onBeforeUnmount(() => {
   transform: translateX(-30px);
 }
 
-@media (max-width: 960px) {
+@media (max-width: 900px), (max-aspect-ratio: 4/3) {
   .tv-screen {
-    padding: 16px 20px;
+    padding: clamp(10px, 1.8vh, 20px) clamp(12px, 2.5vw, 24px);
   }
   .tv-slide {
     grid-template-columns: 1fr;
-    gap: 20px;
+    grid-template-rows: minmax(0, 0.42fr) minmax(0, 0.58fr);
+    gap: clamp(10px, 1.6vh, 20px);
   }
   .tv-image-frame {
-    max-height: 36vh;
+    max-height: 100%;
+  }
   }
 }
 </style>

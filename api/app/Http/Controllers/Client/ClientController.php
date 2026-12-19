@@ -24,7 +24,7 @@ class ClientController extends Controller
                     ->where(function($query) use($user){
                         if($user->role_id != 1){
                             if($user->role_id == 2){
-                                $query->where("sucursale_id",$user->surcursale_id);
+                                $query->where("sucursale_id",$user->sucursale_id);
                             }else{
                                 $query->where("user_id",$user->id);
                             }

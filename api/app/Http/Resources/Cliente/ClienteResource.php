@@ -28,11 +28,11 @@ class ClienteResource extends JsonResource
             "birth_date"  => Carbon::parse($this->resource->birth_date)->format("Y-m-d"),
             "user_id"  => $this->resource->user_id,
             "user" => [
-                "full_name" => $this->resource->user->name.' '.$this->resource->user->surname,
+                "full_name" => trim(($this->resource->user?->name ?? '').' '.($this->resource->user?->surname ?? '')),
             ],
             "sucursale_id"  => $this->resource->sucursale_id,
             "sucursale" => [
-                "name" => $this->resource->sucursale->name,
+                "name" => $this->resource->sucursale?->name,
             ],
             "state"  => $this->resource->state,
             "gender"  => $this->resource->gender,
@@ -43,7 +43,7 @@ class ClienteResource extends JsonResource
             "provincia"  => $this->resource->provincia,
             "distrito"  => $this->resource->distrito,
             "address" => $this->resource->address,
-            "created_at" => $this->resource->created_at->format("Y-m-d h:i A")
+            "created_at" => $this->resource->created_at?->format("Y-m-d h:i A")
         ];
     }
 }

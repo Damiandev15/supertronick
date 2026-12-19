@@ -52,12 +52,6 @@ export default [
         permission: 'settings',
         icon: { icon: 'ri-radio-button-line' },
       },
-      {
-        title: 'Unidades',
-        to: 'configuration-units',
-        permission: 'settings',
-        icon: { icon: 'ri-radio-button-line' },
-      },
     ],
   },
   { heading: 'Comercial',permissions: ['list_product','register_product','list_client','register_sale','list_sale','return'] },

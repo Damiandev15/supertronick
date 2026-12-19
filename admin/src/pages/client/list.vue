@@ -21,7 +21,7 @@
         //     key: 'sucursale',
         // },
         {
-            title: 'Email',
+            title: 'Correo',
             key: 'email',
         },
         {
@@ -37,7 +37,7 @@
             key: 'state',
         },
         {
-            title: 'Action',
+            title: 'Acciones',
             key: 'action',
         },
     ]
@@ -45,6 +45,82 @@
     const isClientCompanyAddDialogVisible = ref(false);
     const isClientEditDialogVisible = ref(false);
     const isClientDeleteDialogVisible = ref(false);
+    const isClientTypesDialogVisible = ref(false);
+
+    const clientTypes = ref([
+        { id: 1, name: 'Cliente Final', description: 'Persona natural / consumidor final' },
+        { id: 2, name: 'Cliente Empresa', description: 'Empresa o persona jurídica' },
+    ]);
+    const newTypeName = ref('');
+    const newTypeDesc = ref('');
+    const editingTypeId = ref(null);
+    const savingType = ref(false);
+    const typeError = ref('');
+
+    const loadClientTypes = async () => {
+        try {
+            const resp = await $api('client-types', { method: 'GET' });
+            if (Array.isArray(resp.client_types) && resp.client_types.length) {
+                clientTypes.value = resp.client_types;
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    };
+
+    const getClientTypeName = (typeId) => {
+        const found = clientTypes.value.find(t => Number(t.id) === Number(typeId));
+        if (found) return found.name;
+        if (Number(typeId) === 1) return 'Cliente Final';
+        if (Number(typeId) === 2) return 'Cliente Empresa';
+        return `Tipo #${typeId}`;
+    };
+
+    const saveClientType = async () => {
+        if (!newTypeName.value.trim()) {
+            typeError.value = 'Escribe el nombre del tipo de cliente.';
+            return;
+        }
+        savingType.value = true;
+        typeError.value = '';
+        try {
+            if (editingTypeId.value) {
+                await $api(`client-types/${editingTypeId.value}`, {
+                    method: 'PUT',
+                    body: { name: newTypeName.value.trim(), description: newTypeDesc.value.trim() },
+                });
+            } else {
+                await $api('client-types', {
+                    method: 'POST',
+                    body: { name: newTypeName.value.trim(), description: newTypeDesc.value.trim() },
+                });
+            }
+            newTypeName.value = '';
+            newTypeDesc.value = '';
+            editingTypeId.value = null;
+            await loadClientTypes();
+        } catch (err) {
+            typeError.value = err?.data?.message || 'Error al guardar el tipo de cliente.';
+        } finally {
+            savingType.value = false;
+        }
+    };
+
+    const editClientType = (t) => {
+        editingTypeId.value = t.id;
+        newTypeName.value = t.name;
+        newTypeDesc.value = t.description || '';
+    };
+
+    const deleteClientType = async (t) => {
+        if (!confirm(`¿Eliminar el tipo "${t.name}"?`)) return;
+        try {
+            await $api(`client-types/${t.id}`, { method: 'DELETE' });
+            await loadClientTypes();
+        } catch (err) {
+            typeError.value = err?.data?.message || 'No se pudo eliminar este tipo.';
+        }
+    };
     
     const list_clients = ref([]);
     const currentPage = ref(1);
@@ -132,6 +208,7 @@
 
     onMounted(() => {
         list();
+        loadClientTypes();
     })
 
     watch(currentPage,(page) => {
@@ -160,6 +237,15 @@
                         md="auto"
                         class="d-flex justify-end align-center gap-3 flex-wrap ms-auto"
                     >
+                        <VBtn
+                            v-if="isPermission('register_client') || isPermission('edit_client')"
+                            variant="outlined"
+                            color="primary"
+                            prepend-icon="ri-price-tag-3-line"
+                            @click="isClientTypesDialogVisible = true"
+                        >
+                            Tipos de cliente
+                        </VBtn>
                         <VBtn
                             v-if="isPermission('register_client')"
                             @click="isClientFinalAddDialogVisible = !isClientFinalAddDialogVisible"
@@ -201,8 +287,9 @@
                     <td>{{ client.id }}</td>
                     <td>{{ client.full_name }}</td>
                     <td>
-                        <span v-if="client.type_client == 1">Cliente Final</span>
-                        <span v-if="client.type_client == 2">Cliente Empresa</span>
+                        <VChip size="small" color="primary" variant="tonal">
+                            {{ getClientTypeName(client.type_client) }}
+                        </VChip>
                     </td>
                     <td>
                         <span>{{ client.type_document }}</span>
@@ -271,5 +358,88 @@
         v-model:isDialogVisible="isClientDeleteDialogVisible" 
         :clientSelected="client_selected_delete" 
         @deleteClient="addDeleteClient"></ClientDeleteDialog>
+        <VDialog
+            v-model="isClientTypesDialogVisible"
+            max-width="560"
+        >
+            <VCard title="Tipos de cliente">
+                <VCardText>
+                    <VAlert
+                        v-if="typeError"
+                        type="error"
+                        variant="tonal"
+                        density="compact"
+                        class="mb-3"
+                        closable
+                        @click:close="typeError = ''"
+                    >
+                        {{ typeError }}
+                    </VAlert>
+
+                    <VRow class="mb-3">
+                        <VCol cols="12" sm="5">
+                            <VTextField
+                                v-model="newTypeName"
+                                label="Nombre"
+                                placeholder="Ej: Mayorista, VIP"
+                                density="compact"
+                            />
+                        </VCol>
+                        <VCol cols="12" sm="5">
+                            <VTextField
+                                v-model="newTypeDesc"
+                                label="Descripción (opcional)"
+                                density="compact"
+                            />
+                        </VCol>
+                        <VCol cols="12" sm="2" class="d-flex align-center">
+                            <VBtn
+                                block
+                                color="primary"
+                                :loading="savingType"
+                                @click="saveClientType"
+                            >
+                                {{ editingTypeId ? 'OK' : '+' }}
+                            </VBtn>
+                        </VCol>
+                    </VRow>
+
+                    <VTable density="compact">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Descripción</th>
+                                <th class="text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="t in clientTypes" :key="t.id">
+                                <td class="font-weight-semibold">{{ t.name }}</td>
+                                <td class="text-caption text-medium-emphasis">{{ t.description || '—' }}</td>
+                                <td class="text-right text-no-wrap">
+                                    <IconBtn size="small" @click="editClientType(t)">
+                                        <VIcon icon="ri-pencil-line" />
+                                    </IconBtn>
+                                    <IconBtn
+                                        v-if="t.id !== 1 && t.id !== 2"
+                                        size="small"
+                                        color="error"
+                                        @click="deleteClientType(t)"
+                                    >
+                                        <VIcon icon="ri-delete-bin-line" />
+                                    </IconBtn>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </VTable>
+                </VCardText>
+                <VCardActions>
+                    <VSpacer />
+                    <VBtn variant="text" @click="isClientTypesDialogVisible = false">
+                        Cerrar
+                    </VBtn>
+                </VCardActions>
+            </VCard>
+        </VDialog>
     </div>
 </template>
