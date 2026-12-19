@@ -41,6 +41,14 @@ const warning = ref(null);
 const error_exits = ref(null);
 const success = ref(null);
 
+const isSuperAdminRole = computed(() => {
+  const roleObj = Array.isArray(props.roles)
+    ? props.roles.find(r => Number(r.id) === Number(role_id.value))
+    : null
+
+  return (roleObj?.name || props.selectedUser?.role?.name || '').toLowerCase() === 'super-admin'
+})
+
 const update = async() => {
   warning.value = null;
   error_exits.value = null;
@@ -69,7 +77,7 @@ const update = async() => {
     }, 50);
     return;
   }
-  if(!sucursale_id.value){
+  if(!sucursale_id.value && !isSuperAdminRole.value){
     setTimeout(() => {
       warning.value = "Se debe llenar la sucursal del usuario";
     }, 50);
@@ -105,7 +113,9 @@ const update = async() => {
   formData.append("surname",surname.value);
   formData.append("email",email.value);
   formData.append("role_id",role_id.value);
-  formData.append("sucursale_id",sucursale_id.value);
+  if (sucursale_id.value) {
+    formData.append("sucursale_id", sucursale_id.value);
+  }
   formData.append("gender",gender.value);
   if(password.value){
     formData.append("password",password.value);

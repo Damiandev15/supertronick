@@ -85,6 +85,9 @@ class UserController extends Controller
         }
 
         $data = $request->except(['imagen', 'password']);
+        if (array_key_exists('sucursale_id', $data) && ($data['sucursale_id'] === '' || $data['sucursale_id'] === 'null' || $data['sucursale_id'] === 0 || $data['sucursale_id'] === '0')) {
+            $data['sucursale_id'] = null;
+        }
         if ($request->hasFile("imagen")) {
             $data["avatar"] = Storage::disk('public')->putFile("users", $request->file("imagen"));
         }
@@ -150,6 +153,9 @@ class UserController extends Controller
 
         $oldRoleId = $user->role_id;
         $data = $request->except(['imagen', 'password']);
+        if (array_key_exists('sucursale_id', $data) && ($data['sucursale_id'] === '' || $data['sucursale_id'] === 'null' || $data['sucursale_id'] === 0 || $data['sucursale_id'] === '0')) {
+            $data['sucursale_id'] = null;
+        }
 
         if ($request->hasFile("imagen")) {
             if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
