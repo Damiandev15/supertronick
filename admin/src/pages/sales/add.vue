@@ -312,8 +312,15 @@ const loadClientsList = async (q = '') => {
             })
             console.log(resp);
             date_emision.value = resp.today;
-            let USER_AUTENTICATE = JSON.parse(localStorage.getItem("user"));
-            warehouses.value = resp.warehouses.filter((warehouse) => warehouse.sucursale_id == USER_AUTENTICATE.sucursale_id);
+            let USER_AUTENTICATE = JSON.parse(localStorage.getItem("user") || '{}');
+            if (USER_AUTENTICATE?.sucursale_id) {
+                warehouses.value = resp.warehouses.filter((warehouse) => warehouse.sucursale_id == USER_AUTENTICATE.sucursale_id);
+            } else {
+                warehouses.value = resp.warehouses || [];
+            }
+            if (!warehouse_id.value && warehouses.value.length > 0) {
+                warehouse_id.value = warehouses.value[0].id;
+            }
         } catch (error) {
             console.log(error);
         }

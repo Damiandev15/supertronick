@@ -53,7 +53,9 @@ class SaleController extends Controller
     public function config() 
     {
         $today = now()->format("Y/m/d");
-        $warehouses = Warehouse::where("state",1)->orderBy("id","desc")->get();
+        $warehouses = Warehouse::where(function ($q) {
+            $q->where("state", 1)->orWhereNull("state");
+        })->orderBy("id", "desc")->get();
         return response()->json([
             "today"=> $today,
             "warehouses" => $warehouses->map(function($warehouse) {
