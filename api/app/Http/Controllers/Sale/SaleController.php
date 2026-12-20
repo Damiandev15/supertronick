@@ -232,6 +232,7 @@ class SaleController extends Controller
                 "igv" => $request->igv,
                 "state_sale" => $request->state_sale,
                 "state_payment" => $request->state_payment,
+                "state_entrega" => 1,
                 "debt" => $request->debt,
                 "paid_out" => $request->paid_out,
                 "date_validation" => $request->state_sale == 1 ? now() : NULL,
@@ -284,7 +285,7 @@ class SaleController extends Controller
                     "sale_id" => $sale->id,
                     "product_id" => $sale_detail["product"]["id"],
                     "product_categorie_id" => $sale_detail["product"]["product_categorie_id"],
-                    "unit_id" => $sale_detail["unit_id"],
+                    "unit_id" => $sale_detail["unit_id"] ?? null,
                     "warehouse_id" => $sale_detail["warehouse_id"],
                     "quantity" => $sale_detail["quantity"],//LA CANTIDAD SOLICITADA
                     "quantity_pending" => $quantity_pending, //LA CANTIDAD PENDIENTE
@@ -310,7 +311,7 @@ class SaleController extends Controller
             }
             // method_payment
             // amount
-            foreach ($payments as $key => $payment) {
+            foreach ($payments ?? [] as $key => $payment) {
                 SalePayment::create([
                     "sale_id" => $sale->id,
                     "method_payment" => $payment["method_payment"],
