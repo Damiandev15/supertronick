@@ -3,8 +3,8 @@
         <tr>
             <th width="40">Producto</th>
             <th  width="25">SKU</th>
-            <th  width="25">Precio - Cliente Final</th>
-            <th  width="25">Precio - Cliente Empresa</th>
+            <th  width="25">Precio - Cliente Bolivares</th>
+            <th  width="25">Precio - Cliente Divisas</th>
             <th  width="25">Categoria</th>
             <th  width="25">¿Es regalo?</th>
             <th  width="25">¿Descuento?</th>

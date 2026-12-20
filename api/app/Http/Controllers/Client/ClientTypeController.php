@@ -62,7 +62,7 @@ class ClientTypeController extends Controller
         $type = ClientType::findOrFail($id);
         if (in_array((int) $type->id, [1, 2], true)) {
             return response()->json([
-                'message' => 'Los tipos base (Cliente Final y Cliente Empresa) no se pueden eliminar.',
+                'message' => 'Los tipos base (Cliente Bolivares, Cliente Divisas y Cliente Cashea) no se pueden eliminar.',
             ], 422);
         }
 

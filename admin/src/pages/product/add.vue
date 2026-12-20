@@ -52,6 +52,7 @@ const product = ref({
   sku: '',
   price_general: 0,
   price_company: 0,
+  price_cashea: 0,
   description: '',
   product_categorie_id: '',
   is_gift: 1,
@@ -108,30 +109,25 @@ const addStock = () => {
     }, 25);
     return;
   }
-  if(!unit_stock_id.value){
-    setTimeout(() => {
-      warning_stock.value = "Necesitas seleccionar una unidad";
-    },25)
-    return;
-  }
+  const effectiveUnitId = unit_stock_id.value || units.value[0]?.id || 1
   if(stock.value <= 0){
     setTimeout(() => {
       warning_stock.value = "Necesitas ingresar un stock mayor a 0";
     },25)
     return;
   }
-  let IS_DUPLICITY = product_warehouses.value.find((pw) => pw.warehouse_id == warehouse_stock_id.value && pw.unit_id == unit_stock_id.value);
+  let IS_DUPLICITY = product_warehouses.value.find((pw) => pw.warehouse_id == warehouse_stock_id.value && pw.unit_id == effectiveUnitId);
   console.log(IS_DUPLICITY);
   if(IS_DUPLICITY){
     warning_stock.value = "Esta existencia ya existe, agregar una nueva";
     return;
   }
   let WAREHOUSE_SELECTED = warehouses.value.find((warehouse) => warehouse.id == warehouse_stock_id.value);
-  let UNIT_SELECTED = units.value.find((unit) => unit.id == unit_stock_id.value);
+  let UNIT_SELECTED = units.value.find((unit) => unit.id == effectiveUnitId) || { id: effectiveUnitId, name: 'Unidad' };
   product_warehouses.value.unshift({
     warehouse_id: warehouse_stock_id.value,
     warehouse: WAREHOUSE_SELECTED,
-    unit_id: unit_stock_id.value,
+    unit_id: effectiveUnitId,
     unit: UNIT_SELECTED,
     stock: stock.value,
     umbral: umbral.value
@@ -148,14 +144,15 @@ const deleteStock = (index) => {
   product_warehouses.value.splice(index,1);
 }
 
+const clientTypeLabel = id => {
+  const map = { 1: 'Cliente Bolivares', 2: 'Cliente Divisas', 3: 'Cliente Cashea' }
+
+  return map[Number(id)] || `Cliente #${id}`
+}
+
 const addPrice = () => {
   warning_price.value = null;
-  if(!unit_price_id.value){
-    setTimeout(() => {
-      warning_price.value = "Necesitas seleccionar un unidad";
-    }, 25);
-    return;
-  }
+  const effectiveUnitId = unit_price_id.value || units.value[0]?.id || 1
 
   if(!type_client_price.value){
     setTimeout(() => {
@@ -172,7 +169,7 @@ const addPrice = () => {
   }
 
   let IS_DUPLICITY = product_wallets.value.find((pw) => pw.sucursale_id == sucursale_price_id.value && 
-                                                            pw.unit_id == unit_price_id.value && 
+                                                            pw.unit_id == effectiveUnitId && 
                                                           pw.type_client == type_client_price.value)
   console.log(product_wallets.value,IS_DUPLICITY);
   if(IS_DUPLICITY){
@@ -181,11 +178,11 @@ const addPrice = () => {
   }
 
   let SUCURSAL_SELECTED = sucursales.value.find((sucursale) => sucursale.id == sucursale_price_id.value);
-  let UNIT_SELECTED = units.value.find((unit) => unit.id == unit_price_id.value);
+  let UNIT_SELECTED = units.value.find((unit) => unit.id == effectiveUnitId) || { id: effectiveUnitId, name: 'Unidad' };
   product_wallets.value.unshift({
     type_client: type_client_price.value,
-    type_client_name: type_client_price.value == 1 ? 'Cliente Final' : 'Cliente Empresa',
-    unit_id: unit_price_id.value,
+    type_client_name: clientTypeLabel(type_client_price.value),
+    unit_id: effectiveUnitId,
     unit: UNIT_SELECTED,
     sucursale_id: sucursale_price_id.value,
     sucursale: SUCURSAL_SELECTED,
@@ -230,39 +227,15 @@ const store = async() => {
       }, 15);
       return;
     }
-    if(!product.value.description){
-      setTimeout(() => {
-        warning.value = "Es requerido ingresar una descripción del producto";
-      }, 15);
-      return;
-    }
     if(!product.value.product_categorie_id){
       setTimeout(() => {
         warning.value = "Es requerido seleccionar una categoria para el producto";
       }, 15);
       return;
     }
-    if(product.value.importe_iva < 0){
-      setTimeout(() => {
-        warning.value = "Es requerido ingresar un importe iva mayor a 0 para el producto";
-      }, 15);
-      return;
-    }
     if(product.value.warranty_day < 0){
       setTimeout(() => {
         warning.value = "Es requerido ingresar dias de garantia mayor a 0 para el producto";
-      }, 15);
-      return;
-    }
-    if(fileData.value.length == 0){
-      setTimeout(() => {
-        warning.value = "Es requerido agregar una imagen al producto";
-      }, 15);
-      return;
-    }
-    if(product.value.is_discount == 2 && product.value.max_discount <= 0){
-      setTimeout(() => {
-        warning.value = "Es requerido agregar una descuento maximo al producto";
       }, 15);
       return;
     }
@@ -285,19 +258,18 @@ const store = async() => {
     formData.append("sku",product.value.sku);
     formData.append("price_general",product.value.price_general);
     formData.append("price_company",product.value.price_company);
-    formData.append("description",product.value.description);
+    formData.append("description",product.value.description || '');
     formData.append("product_categorie_id",product.value.product_categorie_id);
-    formData.append("image",fileData.value[0].file);
+    if (fileData.value.length > 0 && fileData.value[0]?.file) {
+      formData.append("image", fileData.value[0].file);
+    }
     formData.append("product_warehouses",JSON.stringify(product_warehouses.value));
     formData.append("product_wallets",JSON.stringify(product_wallets.value));
 
-    formData.append("is_gift",product.value.is_gift == false ? 1 : product.value.is_gift);
-    formData.append("is_discount",product.value.is_discount == false ? 1 : product.value.is_discount);
-    if(product.value.is_discount == 2){
-      formData.append("max_discount",product.value.max_discount);
-    }
-    formData.append("tax_selected",product.value.tax_selected);
-    formData.append("importe_iva",product.value.importe_iva);
+    formData.append("is_gift", 1);
+    formData.append("is_discount", 1);
+    formData.append("tax_selected", 1);
+    formData.append("importe_iva", 0);
     formData.append("warranty_day",product.value.warranty_day);
     formData.append("disponibilidad",product.value.disponibilidad);
     formData.append("state",product.value.state);
@@ -383,7 +355,7 @@ definePage({ meta: { permission: 'register_product', } });
               </VCol>
               <VCol
                 cols="12"
-                md="4"
+                md="3"
               >
                 <VTextField
                   label="Sku: "
@@ -393,10 +365,10 @@ definePage({ meta: { permission: 'register_product', } });
               </VCol>
               <VCol
                 cols="12"
-                md="4"
+                md="3"
               >
                 <VTextField
-                  :label="`Precio (Cliente Final) ${currency.base_currency || 'USD'}:`"
+                  :label="`Cliente Bolívares (${currency.base_currency || 'USD'})`"
                   v-model="product.price_general"
                   placeholder="$ 50"
                 />
@@ -404,14 +376,25 @@ definePage({ meta: { permission: 'register_product', } });
               </VCol>
               <VCol
                 cols="12"
-                md="4"
+                md="3"
               >
                 <VTextField
-                  :label="`Precio (Cliente Empresa) ${currency.base_currency || 'USD'}:`"
+                  :label="`Cliente Divisas (${currency.base_currency || 'USD'})`"
                   v-model="product.price_company"
                   placeholder="$ 100"
                 />
                 <CurrencyBadge :amount="product.price_company" />
+              </VCol>
+              <VCol
+                cols="12"
+                md="3"
+              >
+                <VTextField
+                  :label="`Cliente Cashea (${currency.base_currency || 'USD'})`"
+                  v-model="product.price_cashea"
+                  placeholder="$ 100"
+                />
+                <CurrencyBadge :amount="product.price_cashea" />
               </VCol>
               <VCol>
                 <VLabel class="mb-1">
@@ -586,19 +569,6 @@ definePage({ meta: { permission: 'register_product', } });
                 cols="3"
                 md="3"
               >
-                <VSelect
-                  :items="units"
-                  item-title="name"
-                  item-value="id"
-                  placeholder="Seleccionar"
-                  v-model="unit_stock_id"
-                  label="Unidades"
-                />
-              </VCol>
-              <VCol
-                cols="3"
-                md="3"
-              >
                 <VTextField
                   label="Stock"
                   type="number"
@@ -650,9 +620,6 @@ definePage({ meta: { permission: 'register_product', } });
                     Almacen
                   </th>
                   <th class="text-uppercase">
-                    Unidad
-                  </th>
-                  <th class="text-uppercase">
                     Stock
                   </th>
                   <th class="text-uppercase">
@@ -667,9 +634,6 @@ definePage({ meta: { permission: 'register_product', } });
                   <tr v-for="(product_warehouse, index) in product_warehouses" :key="index">
                     <td>
                       {{ product_warehouse.warehouse.name }}
-                    </td>
-                    <td>
-                      {{ product_warehouse.unit.name }}
                     </td>
                     <td>
                       {{ product_warehouse.stock }}
@@ -720,30 +684,21 @@ definePage({ meta: { permission: 'register_product', } });
               </VCol>
               <VCol
                 cols="4"
-                md="3"
-              >
-                <VSelect
-                  :items="units"
-                  item-title="name"
-                  item-value="id"
-                  placeholder="Seleccionar"
-                  label="Unidades"
-                  v-model="unit_price_id"
-                />
-              </VCol>
-              <VCol
-                cols="4"
-                md="3"
+                md="4"
               >
                 <VSelect
                   :items="[
                     {
                       id: 1,
-                      name: 'Cliente Final'
+                      name: 'Cliente Bolivares'
                     },
                     {
                       id: 2,
-                      name: 'Cliente Empresa'
+                      name: 'Cliente Divisas'
+                    },
+                    {
+                      id: 3,
+                      name: 'Cliente Cashea'
                     },
                   ]"
                   item-title="name"
@@ -797,9 +752,6 @@ definePage({ meta: { permission: 'register_product', } });
                     Sucursal
                   </th>
                   <th class="text-uppercase">
-                    Unidad
-                  </th>
-                  <th class="text-uppercase">
                     Tipo de Cliente
                   </th>
                   <th class="text-uppercase">
@@ -814,9 +766,6 @@ definePage({ meta: { permission: 'register_product', } });
                 <tr v-for="(product_wallet, index) in product_wallets" :key="index">
                   <td>
                     {{ product_wallet.sucursale ? product_wallet.sucursale.name : '---' }}
-                  </td>
-                  <td>
-                    {{ product_wallet.unit.name }}
                   </td>
                   <td>
                     {{ product_wallet.type_client_name }}
@@ -863,34 +812,6 @@ definePage({ meta: { permission: 'register_product', } });
               >
               </VSelect>
 
-              <div>
-                <p class="my-0">¿Regalo?</p>
-                <VCheckbox
-                  label="SI"
-                  value="2"
-                  v-model="product.is_gift"
-                />
-              </div>
-
-              <div class="d-flex">
-                <div>
-                  <p class="my-0">¿Tiene Descuento?</p>
-                  <VCheckbox
-                    label="SI"
-                    value="2"
-                    v-model="product.is_discount"
-                  />
-                </div>
-                <div class="ml-5" v-if="product.is_discount == 2">
-                  <VTextField
-                      label="% de descuento maximo:"
-                      type="number"
-                      v-model="product.max_discount"
-                      placeholder="18%"
-                    />
-                </div>
-              </div>
-
               <VTextField
                 label="Dias de Garantia:"
                 type="number"
@@ -904,32 +825,6 @@ definePage({ meta: { permission: 'register_product', } });
         <VCard title="Especificaciones" class="my-5">
           <VCardText>
             <div class="d-flex flex-column gap-y-5">
-              <VSelect
-                placeholder="Seleccionar"
-                label="Tipo de Impuesto"
-                :items="[
-                  {
-                    id: 1,
-                    title: 'Sujeto a Impuesto',
-                  },
-                  {
-                    id: 2,
-                    title: 'Libre de Impuesto',
-                  }
-                ]"
-                item-title="title"
-                item-value="id"
-                v-model="product.tax_selected"
-              >
-              </VSelect>
-                  
-              <VTextField
-                label="Importe IVA:"
-                type="number"
-                v-model="product.importe_iva"
-                placeholder="18%"
-              />
-
               <VSelect
                 placeholder="Seleccionar"
                 label="Disponibilidad"

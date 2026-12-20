@@ -65,36 +65,31 @@
     const select_product = ref(null)
     const items = ref([]);
     const warning_warehouse = ref(null);
-    const querySelections = query => {
+    const querySelections = (query = '') => {
         loading.value = true
 
-        // Simulated ajax query
         setTimeout(async () => {
-            // items.value = states.filter(state => (state || '').toLowerCase().includes((query || '').toLowerCase()))
             try {
-                const resp = await $api("sales/search_product?search="+(search_product.value ? search_product.value : ''),{
+                const q = typeof query === 'string' ? query.trim() : ''
+                const resp = await $api("sales/search_product?search=" + encodeURIComponent(q), {
                     method: 'GET',
-                    onResponseError({response}){
-                        console.log(response._data.error);
-                    }
+                    onResponseError({ response }) {
+                        console.log(response?._data?.error)
+                    },
                 })
-                console.log(resp);
-                items.value = resp.products.data;
-                loading.value = false
-            } catch (error) {
-                console.log(error);
-            }
 
-        }, 500)
+                items.value = resp.products?.data || []
+            } catch (error) {
+                console.log(error)
+            } finally {
+                loading.value = false
+            }
+        }, 250)
     }
 
     watch(search_product, query => {
-        warning_warehouse.value = null;
-        if(query.length > 3){
-            querySelections(query)
-        }else{
-            items.value = [];
-        }
+        warning_warehouse.value = null
+        querySelections(query || '')
     })
     watch(select_product,value => {
         console.log(value);
@@ -146,6 +141,7 @@
     }
     onMounted(() => {
         config()
+        querySelections('')
     })
     definePage({ meta: { permission: 'kardex', } });
 </script>

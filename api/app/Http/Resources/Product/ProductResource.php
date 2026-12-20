@@ -57,7 +57,12 @@ class ProductResource extends JsonResource
                 return [
                     "id" => $wallet->id,
                     "type_client" => $wallet->type_client,
-                    "type_client_name" => $wallet->type_client == 1 ? 'Cliente Final' : 'Cliente Empresa',
+                    "type_client_name" => match((int) $wallet->type_client) {
+                        1 => 'Cliente Bolivares',
+                        2 => 'Cliente Divisas',
+                        3 => 'Cliente Cashea',
+                        default => 'Cliente #' . $wallet->type_client,
+                    },
                     "sucursale_id" => $wallet->sucursale_id,
                     "sucursale" => $wallet->sucursale ? [
                         "name" => $wallet->sucursale?->name,

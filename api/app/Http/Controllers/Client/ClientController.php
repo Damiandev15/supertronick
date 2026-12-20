@@ -60,9 +60,21 @@ class ClientController extends Controller
             ]);
         }
 
-        $request->request->add(["user_id" => auth('api')->user()->id]);
-        $request->request->add(["sucursale_id" => auth('api')->user()->sucursale_id]);
-        $client = Client::create($request->all());
+        $data = $request->all();
+        $data['user_id'] = auth('api')->user()->id;
+        $data['sucursale_id'] = auth('api')->user()->sucursale_id;
+        foreach (['surname', 'address', 'ubigeo_region', 'ubigeo_provincia', 'ubigeo_distrito', 'region', 'provincia', 'distrito'] as $field) {
+            if (!isset($data[$field]) || $data[$field] === null) {
+                $data[$field] = '';
+            }
+        }
+        if (empty($data['gender'])) {
+            $data['gender'] = 'M';
+        }
+        if (empty($data['type_document'])) {
+            $data['type_document'] = 'Cédula de identidad';
+        }
+        $client = Client::create($data);
 
         return response()->json([
             "message" => 200,

@@ -102,12 +102,13 @@ class PurchaseController extends Controller
         ]);
 
         $purchase_details = $request->purchase_details;
+        $defaultUnitId = Unit::orderBy('id')->value('id') ?? 1;
 
         foreach ($purchase_details as $key => $purchase_detail) {
             PurchaseDetail::create([
                 "purchase_id" => $purchase->id,
                 "product_id" => $purchase_detail["product"]["id"],
-                "unit_id" => $purchase_detail["unit_id"],
+                "unit_id" => !empty($purchase_detail["unit_id"]) ? $purchase_detail["unit_id"] : $defaultUnitId,
                 "price_unit" => $purchase_detail["price_unit"],
                 "total" => $purchase_detail["total"],
                 "quantity" => $purchase_detail["quantity"],

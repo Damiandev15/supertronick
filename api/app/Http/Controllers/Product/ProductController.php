@@ -144,28 +144,38 @@ class ProductController extends Controller
             ]);
         }
 
-        $product = Product::create($request->all());
+        $data = $request->all();
+        $data['description'] = $data['description'] ?? '';
+        $data['is_gift'] = 1;
+        $data['is_discount'] = 1;
+        $data['max_discount'] = 0;
+        $data['tax_selected'] = 1;
+        $data['importe_iva'] = 0;
 
-        $product_warehouses = json_decode($request->product_warehouses,true);
-        
+        $product = Product::create($data);
+
+        $defaultUnitId = Unit::orderBy('id')->value('id') ?? 1;
+
+        $product_warehouses = json_decode($request->product_warehouses, true) ?: [];
+
         foreach ($product_warehouses as $key => $product_warehouse) {
             ProductWarehouse::create([
                 "product_id" => $product->id,
                 "warehouse_id" => $product_warehouse["warehouse_id"],
-                "unit_id" => $product_warehouse["unit_id"],
+                "unit_id" => !empty($product_warehouse["unit_id"]) ? $product_warehouse["unit_id"] : $defaultUnitId,
                 "stock" => $product_warehouse["stock"],
-                "umbral" => $product_warehouse["umbral"]
+                "umbral" => $product_warehouse["umbral"] ?? 0
             ]);
         }
 
-        $product_wallets = json_decode($request->product_wallets,true);
+        $product_wallets = json_decode($request->product_wallets, true) ?: [];
 
         foreach ($product_wallets as $key => $product_wallet) {
             ProductWallet::create([
                 "product_id" => $product->id,
                 "type_client" => $product_wallet["type_client"],
                 "sucursale_id" => $product_wallet["sucursale_id"],
-                "unit_id" => $product_wallet["unit_id"],
+                "unit_id" => !empty($product_wallet["unit_id"]) ? $product_wallet["unit_id"] : $defaultUnitId,
                 "price" => $product_wallet["price"]
             ]);
         }
@@ -219,7 +229,11 @@ class ProductController extends Controller
 
         $product = Product::findOrFail($id);
 
-        $product->update($request->all());
+        $data = $request->except(['image', 'imagen']);
+        if (array_key_exists('description', $data) && $data['description'] === null) {
+            $data['description'] = '';
+        }
+        $product->update($data);
 
         if($request->hasFile("image")){
             if($product->imagen && Storage::disk('public')->exists($product->imagen)){

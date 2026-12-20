@@ -36,42 +36,31 @@ onMounted(() => {
     const unit_id = ref(null);
     const price_unit = ref(0);
     const quantity = ref(0);
-    const querySelections = query => {
+    const querySelections = (query = '') => {
         loading.value = true
 
-        // Simulated ajax query
         setTimeout(async () => {
-            // items.value = states.filter(state => (state || '').toLowerCase().includes((query || '').toLowerCase()))
             try {
-                const resp = await $api("sales/search_product?search="+(search_product.value ? search_product.value : ''),{
+                const q = typeof query === 'string' ? query.trim() : ''
+                const resp = await $api("sales/search_product?search=" + encodeURIComponent(q), {
                     method: 'GET',
-                    onResponseError({response}){
-                        console.log(response._data.error);
-                    }
+                    onResponseError({ response }) {
+                        console.log(response?._data?.error)
+                    },
                 })
-                console.log(resp);
-                items.value = resp.products.data;
-                loading.value = false
-            } catch (error) {
-                console.log(error);
-            }
 
-        }, 500)
+                items.value = resp.products?.data || []
+            } catch (error) {
+                console.log(error)
+            } finally {
+                loading.value = false
+            }
+        }, 250)
     }
 
     watch(search_product, query => {
-        warning_warehouse.value = null;
-        if(!warehouse_id.value){
-            setTimeout(() => {
-                warning_warehouse.value = "En necesario seleccionar un almacen , antes de escoger un producto";
-            }, 25);
-            return;
-        }
-        if(query.length > 3){
-            querySelections(query)
-        }else{
-            items.value = [];
-        }
+        warning_warehouse.value = null
+        querySelections(query || '')
     })
     watch(select_product,value => {
         console.log(value);
@@ -91,29 +80,24 @@ onMounted(() => {
             }, 25);
             return;
         }
-        if(!unit_id.value){
-            setTimeout(() => {
-                warning_warehouse.value = "Es necesario seleccionar una unidad";
-            }, 25);
-            return;
-        }
+        const effectiveUnitId = unit_id.value || units.value[0]?.id || 1
         if(!price_unit.value){
             setTimeout(() => {
                 warning_warehouse.value = "Es necesario digitar un precio unitario para el producto";
             }, 25);
             return;
         }
-        if(!quantity.value || quantity.value < 0){
+        if(!quantity.value || quantity.value <= 0){
             setTimeout(() => {
                 warning_warehouse.value = "Es necesario digitar una cantidad";
             }, 25);
             return;
         }
 
-        let UNIT_SELECTED = units.value.find((unit) => unit.id == unit_id.value);
+        let UNIT_SELECTED = units.value.find((unit) => unit.id == effectiveUnitId) || { id: effectiveUnitId, name: 'Unidad' };
         purchase_details.value.push({
             product: select_product.value,
-            unit_id: unit_id.value,
+            unit_id: effectiveUnitId,
             unit: UNIT_SELECTED,
             price_unit: price_unit.value,
             quantity: quantity.value,
@@ -233,6 +217,7 @@ onMounted(() => {
     }
     onMounted(() => {
         config();
+        querySelections('');
     })
     definePage({ meta: { permission: 'register_purchase', } });
 </script>
@@ -397,17 +382,7 @@ onMounted(() => {
                                 <VRow>
                                     <VCol cols="10">
                                         <VRow>
-                                            <VCol cols="4">
-                                                <VSelect
-                                                    :items="units"
-                                                    item-title="name"
-                                                    item-value="id"
-                                                    placeholder="Seleccionar"
-                                                    v-model="unit_id"
-                                                    label="Unidades"
-                                                />
-                                            </VCol>
-                                            <VCol cols="4">
+                                            <VCol cols="6">
                                                 <VTextField
                                                     label="Precio"
                                                     type="number"
@@ -416,7 +391,7 @@ onMounted(() => {
                                                 />
                                             </VCol>
                                             
-                                            <VCol cols="4">
+                                            <VCol cols="6">
                                                 <VTextField
                                                     label="Cantidad"
                                                     type="number"

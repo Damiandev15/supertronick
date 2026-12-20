@@ -354,6 +354,7 @@
     "PERMISOS": true,
     "isPermission": true,
     "$publicApi": true,
-    "useCurrency": true
+    "useCurrency": true,
+    "downloadWithAuth": true
   }
 }

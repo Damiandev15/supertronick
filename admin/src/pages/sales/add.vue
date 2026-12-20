@@ -1,11 +1,135 @@
 <script setup>
 import { useCurrency } from '../../composables/useCurrency'
+import supertronickDarkLogo from '../../assets/images/logo/supertronick-dark.png'
 
 const { currency, fetchCurrency } = useCurrency()
 
+// Modales de factura electrónica
+const showInvoiceChoiceDialog = ref(false)
+const showInvoicePreviewDialog = ref(false)
+const lastInvoice = ref(null)
+
+const bcvRate = computed(() => Number(currency.effective_rate || currency.bcv_rate || 0))
+
+const toBs = amount => {
+  const val = Number(amount || 0) * bcvRate.value
+
+  return `Bs. ${val.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+}
+
+const toUsd = amount => {
+  const val = Number(amount || 0)
+
+  return `$ ${val.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+}
+
+const openInvoicePreview = () => {
+  showInvoiceChoiceDialog.value = false
+  showInvoicePreviewDialog.value = true
+}
+
+const printInvoice = () => {
+  const el = document.getElementById('st-invoice-print')
+  if (!el)
+    return
+
+  const win = window.open('', '_blank', 'width=900,height=900')
+  if (!win) {
+    window.print()
+
+    return
+  }
+
+  win.document.write(`<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Factura Electrónica #${lastInvoice.value?.id || ''}</title>
+  <style>
+    @page { size: letter portrait; margin: 14mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    html, body { margin: 0; padding: 0; background: #ffffff; color: #141923; font-family: Arial, Helvetica, sans-serif; }
+    .st-invoice-sheet { padding: 0; width: 100%; background: #ffffff; color: #141923; }
+    .st-inv-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #83de5f; padding-bottom: 14px; margin-bottom: 18px; }
+    .st-inv-logo { height: 42px; width: auto; display: block; margin-bottom: 6px; }
+    .st-inv-tag { font-size: 10px; font-weight: 700; color: #2d7a1a; letter-spacing: 0.12em; }
+    .st-inv-right { text-align: right; }
+    .st-inv-num { font-size: 18px; font-weight: 800; color: #0e141d; }
+    .st-inv-meta { font-size: 12px; color: #556070; margin-top: 2px; }
+    .st-inv-rate { margin-top: 6px; display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; background: #eaf9e4; color: #216112; }
+    .st-inv-client { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; background: #f5f7fa; padding: 12px 16px; border-radius: 8px; font-size: 12px; margin-bottom: 18px; }
+    .st-inv-table { width: 100%; border-collapse: collapse; margin-bottom: 22px; font-size: 12px; }
+    .st-inv-table th { background: #0e141d; color: #ffffff; padding: 10px 12px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .st-inv-table th.text-center, .st-inv-table td.text-center { text-align: center; }
+    .st-inv-table th.text-right, .st-inv-table td.text-right { text-align: right; }
+    .st-inv-table td { padding: 10px 12px; border-bottom: 1px solid #e5e9f0; vertical-align: top; }
+    .st-inv-sku { font-size: 10px; color: #6b7688; }
+    .st-inv-bs { font-size: 11px; color: #2d7a1a; font-weight: 600; }
+    .st-inv-footer { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-top: 12px; border-top: 1px solid #e5e9f0; }
+    .st-inv-qr { display: flex; align-items: center; gap: 12px; }
+    .st-inv-qr img { width: 98px; height: 98px; border: 1px solid #d7dde6; padding: 4px; border-radius: 8px; background: #fff; }
+    .st-inv-qr-text { font-size: 11px; color: #445060; line-height: 1.4; }
+    .st-inv-totals { min-width: 270px; }
+    .st-inv-row { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; font-size: 12px; }
+    .st-inv-grand { margin-top: 6px; padding-top: 8px; border-top: 2px solid #0e141d; font-size: 16px; font-weight: 900; color: #0e141d; }
+    .st-inv-grand-bs { font-size: 14px; font-weight: 800; color: #2d7a1a; }
+    .st-inv-note { margin-top: 18px; text-align: center; font-size: 11px; color: #6b7688; }
+  </style>
+</head>
+<body>
+  ${el.outerHTML}
+</body>
+</html>`)
+  win.document.close()
+
+  const imgs = Array.from(win.document.images)
+  const triggerPrint = () => {
+    win.focus()
+    win.print()
+    win.close()
+  }
+
+  if (imgs.length === 0) {
+    setTimeout(triggerPrint, 200)
+
+    return
+  }
+
+  let loaded = 0
+  const done = () => {
+    loaded++
+    if (loaded >= imgs.length)
+      setTimeout(triggerPrint, 150)
+  }
+
+  imgs.forEach(img => {
+    if (img.complete)
+      done()
+    else {
+      img.addEventListener('load', done)
+      img.addEventListener('error', done)
+    }
+  })
+}
+
 onMounted(() => {
   fetchCurrency()
+  querySelections('')
+  loadClientsList('')
 })
+
+const loadClientsList = async (q = '') => {
+  try {
+    const resp = await $api(`sales/search_client?search=${encodeURIComponent(q || '')}`, {
+      method: 'GET',
+    })
+
+    list_clients.value = resp.clients || []
+  }
+  catch (err) {
+    console.error(err)
+  }
+}
 
     const isClientSearchDialogVisible = ref(false);
     const isClientFinalAddDialogVisible = ref(false);
@@ -48,65 +172,49 @@ onMounted(() => {
     const items = ref([]);
     const warning_warehouse = ref(null);
     const warning_client_product = ref(null);
-    const querySelections = query => {
+    const querySelections = (query = '') => {
         loading.value = true
 
-        // Simulated ajax query
         setTimeout(async () => {
-            // items.value = states.filter(state => (state || '').toLowerCase().includes((query || '').toLowerCase()))
             try {
-                const resp = await $api("sales/search_product?search="+(search_product.value ? search_product.value : ''),{
+                const q = typeof query === 'string' ? query.trim() : ''
+                const resp = await $api("sales/search_product?search=" + encodeURIComponent(q), {
                     method: 'GET',
-                    onResponseError({response}){
-                        console.log(response._data.error);
-                    }
+                    onResponseError({ response }) {
+                        console.log(response?._data?.error)
+                    },
                 })
-                console.log(resp);
-                items.value = resp.products.data;
-                loading.value = false
-            } catch (error) {
-                console.log(error);
-            }
 
-        }, 500)
+                items.value = resp.products?.data || []
+            } catch (error) {
+                console.log(error)
+            } finally {
+                loading.value = false
+            }
+        }, 250)
     }
 
     watch(search_product, query => {
-        warning_warehouse.value = null;warning_client_product.value = null;
-        if(!warehouse_id.value){
-            setTimeout(() => {
-                warning_warehouse.value = "En necesario seleccionar un almacen , antes de escoger un producto";
-            }, 25);
-            return;
-        }
-        if(!client_selected.value){
-            setTimeout(() => {
-                warning_client_product.value = "En necesario seleccionar un cliente , antes de escoger un producto";
-            }, 25);
-            return;
-        }
-        if(query.length > 3){
-            querySelections(query)
-        }else{
-            items.value = [];
-        }
+        warning_warehouse.value = null
+        warning_client_product.value = null
+        querySelections(query || '')
     })
-    watch(select_product,value => {
-        console.log(value);
-        if(value){
+    watch(select_product, value => {
+        if (value) {
             units.value = value.warehouses.filter((warehouse) => warehouse.warehouse_id == warehouse_id.value).map((wh) => {
                 return {
                     id: wh.unit_id,
                     name: wh.unit.name,
                 };
             });
-            console.log(units);
             cleanFieldProducts();
+            if (units.value.length > 0) {
+                unit_id.value = units.value[0].id;
+            }
         }
     })
-    watch(warehouse_id,value => {
-        console.log(value);
-        if(select_product.value){
+    watch(warehouse_id, value => {
+        if (select_product.value) {
             units.value = select_product.value.warehouses.filter((warehouse) => warehouse.warehouse_id == value).map((wh) => {
                 return {
                     id: wh.unit_id,
@@ -114,10 +222,13 @@ onMounted(() => {
                 };
             });
             cleanFieldProducts();
+            if (units.value.length > 0) {
+                unit_id.value = units.value[0].id;
+            }
         }
     })
     watch(unit_id, value => {
-        if(!value){
+        if(!value || !select_product.value){
             return;
         }
         if(is_gift.value == 2){
@@ -126,8 +237,8 @@ onMounted(() => {
             return;
         }
         let UNIT_SELECTED = value;
-        let TYPE_CLIENT = client_selected.value.type_client;
-        let AUTH_USER = JSON.parse(localStorage.getItem("user"));
+        let TYPE_CLIENT = client_selected.value ? client_selected.value.type_client : 1;
+        let AUTH_USER = JSON.parse(localStorage.getItem("user") || '{}');
         // BUSQUEDA DE PRECIO CON LA SUCURSAL DEL USUARIO AUTENTICADO
         let PRICE_SELECTED = select_product.value.wallets.find((wallet) => wallet.type_client == TYPE_CLIENT 
                                                                     && wallet.unit_id == UNIT_SELECTED &&
@@ -256,12 +367,8 @@ onMounted(() => {
 
     const addProduct = () => {
         warning_warehouse.value = null;
-        if(!unit_id.value){
-            setTimeout(() => {
-                warning_warehouse.value = "Es necesario seleccionar una unidad";
-            }, 25);
-            return;
-        }
+        const effectiveUnitId = unit_id.value || units.value[0]?.id || select_product.value?.warehouses?.[0]?.unit_id || 1;
+        unit_id.value = effectiveUnitId;
         if(is_gift.value == 1 && (!price_unit.value || price_unit.value == 0)){
             setTimeout(() => {
                 warning_warehouse.value = "Es necesario ingresar un precio";
@@ -279,7 +386,7 @@ onMounted(() => {
             discount.value = 0;
         }
 
-        let UNIT_SELECTED = units.value.find((unit) => unit.id == unit_id.value);
+        let UNIT_SELECTED = units.value.find((unit) => unit.id == effectiveUnitId) || { id: effectiveUnitId, name: 'Unidad' };
         let IGV = 0;
         if(select_product.value.tax_selected == 2){
             IGV = 0;
@@ -441,6 +548,46 @@ onMounted(() => {
         cleanFieldProducts();
     }
 
+    const pendingSaleData = ref(null)
+    const pendingInvoiceSnapshot = ref(null)
+    const submittingSale = ref(false)
+
+    const submitPendingSale = async (withInvoice) => {
+        if (!pendingSaleData.value)
+            return
+        submittingSale.value = true
+        warning_sale.value = null
+        try {
+            const resp = await $api("sales", {
+                method: 'POST',
+                body: pendingSaleData.value,
+                onResponseError({ response }) {
+                    warning_sale.value = response?._data?.error || 'Error al registrar la venta'
+                },
+            })
+
+            success_sale.value = 'La VENTA se ha registrado correctamente'
+            if (withInvoice && pendingInvoiceSnapshot.value) {
+                lastInvoice.value = {
+                    ...pendingInvoiceSnapshot.value,
+                    id: resp.sale_id || '—',
+                }
+                showInvoiceChoiceDialog.value = false
+                showInvoicePreviewDialog.value = true
+            } else {
+                showInvoiceChoiceDialog.value = false
+            }
+
+            pendingSaleData.value = null
+            pendingInvoiceSnapshot.value = null
+            cleanFieldForm()
+        } catch (error) {
+            console.log(error)
+        } finally {
+            submittingSale.value = false
+        }
+    }
+
     const store = async() => {
         try {
             warning_sale.value = null;success_sale.value = null;
@@ -498,15 +645,47 @@ onMounted(() => {
                 payments: payments.value,
             }
 
-            const resp = await $api("sales",{
+            if (selectedRadio.value == 1) {
+                pendingSaleData.value = data
+                pendingInvoiceSnapshot.value = {
+                    id: '—',
+                    date: date_emision.value || new Date().toISOString().slice(0, 10),
+                    warehouse: warehouses.value.find(w => w.id == warehouse_id.value)?.name || 'Principal',
+                    client: {
+                        name: client_selected.value?.full_name || 'Cliente',
+                        document: client_selected.value?.n_document || '—',
+                        phone: client_selected.value?.phone || '—',
+                    },
+                    details: sale_details.value.map(d => ({
+                        title: d.product?.title || 'Producto',
+                        sku: d.product?.sku || '',
+                        quantity: Number(d.quantity || 0),
+                        price: Number(d.price || 0),
+                        subtotal: Number(d.subtotal || 0),
+                        total: Number(d.total || 0),
+                    })),
+                    payments: payments.value.map(p => ({ ...p })),
+                    subtotal: Number(subtotal_original.value || 0),
+                    discount: Number(discount_total.value || 0),
+                    igv: Number(igv_total.value || 0),
+                    total: Number(total_all.value || 0),
+                    paid: Number(payment_total.value || 0),
+                    debt: Math.max(0, Number(total_all.value || 0) - Number(payment_total.value || 0)),
+                    rate: Number(currency.effective_rate || currency.bcv_rate || 0),
+                    note: description.value || '',
+                }
+                showInvoiceChoiceDialog.value = true
+                return
+            }
+
+            await $api("sales",{
                 method:'POST',
                 body:data,
                 onResponseError({response}){
                     warning_sale.value = response._data.error;
                 }
             })
-            console.log(resp);
-            success_sale.value = 'La '+(selectedRadio.value == 1 ? ' VENTA ' : ' COTIZACIÓN ')+' se ha registrado correctamente';
+            success_sale.value = 'La COTIZACIÓN se ha registrado correctamente';
             cleanFieldForm();
         } catch (error) {
             console.log(error);
@@ -599,12 +778,17 @@ onMounted(() => {
                     <VCol cols="4">
                         <VRow>
                             <VCol cols="12">
-                                <VTextField
+                                <VAutocomplete
+                                    v-model="client_selected"
+                                    :items="list_clients"
+                                    item-title="full_name"
+                                    item-value="id"
+                                    return-object
                                     label="Cliente"
-                                    v-model="search_client"
+                                    placeholder="Seleccionar o buscar cliente..."
                                     prepend-inner-icon="ri-user-6-line"
-                                    placeholder=""
-                                    @keyup.enter="searchClient()"
+                                    clearable
+                                    @update:search="val => loadClientsList(val || '')"
                                 />
                             </VCol>
                             <VCol cols="12 py-0" v-if="client_selected">
@@ -623,12 +807,14 @@ onMounted(() => {
                             </VCol>
                         </VRow>
                     </VCol>
-                    <VCol cols="2">
-                        <VBtn color="secondary" class="mx-2" @click="isClientFinalAddDialogVisible = !isClientFinalAddDialogVisible">
+                    <VCol cols="2" class="d-flex align-center">
+                        <VBtn
+                            color="primary"
+                            variant="tonal"
+                            title="Agregar Cliente"
+                            @click="isClientFinalAddDialogVisible = !isClientFinalAddDialogVisible"
+                        >
                             <VIcon icon="ri-user-add-line" />
-                        </VBtn>
-                        <VBtn color="secondary" @click="isClientCompanyAddDialogVisible = !isClientCompanyAddDialogVisible">
-                            <VIcon icon="ri-community-line" />
                         </VBtn>
                     </VCol>
                 </VRow>
@@ -683,7 +869,10 @@ onMounted(() => {
                         <VRow>
                             <VCol cols="10">
                                 <VRow>
-                                    <VCol cols="4">
+                                    <VCol
+                                        cols="4"
+                                        class="d-none"
+                                    >
                                         <VSelect
                                             :items="units"
                                             item-title="name"
@@ -755,9 +944,6 @@ onMounted(() => {
                                         Producto
                                     </th>
                                     <th class="text-uppercase">
-                                        Unidad
-                                    </th>
-                                    <th class="text-uppercase">
                                         Precio Unitario
                                     </th>
                                     <th class="text-uppercase">
@@ -785,9 +971,6 @@ onMounted(() => {
                                 <tr v-for="(sale_detail, index) in sale_details" :key="index">
                                     <td>
                                         {{ sale_detail.product.title }}
-                                    </td>
-                                    <td>
-                                        {{ sale_detail.unit.name }}
                                     </td>
                                     <td style="white-space: nowrap;">
                                        $ {{ sale_detail.price }}
@@ -982,14 +1165,354 @@ onMounted(() => {
             @clientSelected="selectedClient"
         ></ClientSearchDialog>
         <ClientFinalAddDialog v-model:isDialogVisible="isClientFinalAddDialogVisible" @addClient="addNewClient"></ClientFinalAddDialog>
-        <ClientCompanyAddDialog v-model:isDialogVisible="isClientCompanyAddDialogVisible" @addClient="addNewClient"></ClientCompanyAddDialog>
+
+        <!-- Modal: ¿Generar Factura Electrónica? -->
+        <VDialog
+            v-model="showInvoiceChoiceDialog"
+            max-width="460"
+            persistent
+        >
+            <VCard class="pa-4 text-center">
+                <VCardText>
+                    <VAvatar
+                        color="success"
+                        variant="tonal"
+                        size="64"
+                        class="mb-4"
+                    >
+                        <VIcon
+                            icon="ri-checkbox-circle-line"
+                            size="38"
+                        />
+                    </VAvatar>
+                    <h4 class="text-h5 font-weight-bold mb-2">
+                        Confirmar registro de venta
+                    </h4>
+                    <p class="text-body-2 mb-6">
+                        ¿Deseas generar la factura electrónica con conversión BCV y código QR al registrar la venta?
+                    </p>
+                    <div class="d-flex flex-column gap-3">
+                        <VBtn
+                            block
+                            color="primary"
+                            size="large"
+                            prepend-icon="ri-file-text-line"
+                            :loading="submittingSale"
+                            @click="submitPendingSale(true)"
+                        >
+                            Generar Factura Electrónica
+                        </VBtn>
+                        <VBtn
+                            block
+                            variant="outlined"
+                            color="secondary"
+                            :loading="submittingSale"
+                            @click="submitPendingSale(false)"
+                        >
+                            No Generar Factura
+                        </VBtn>
+                    </div>
+                </VCardText>
+            </VCard>
+        </VDialog>
+
+        <!-- Modal: Vista Previa Profesional de Factura Electrónica (Imprimible) -->
+        <VDialog
+            v-model="showInvoicePreviewDialog"
+            max-width="760"
+        >
+            <VCard v-if="lastInvoice">
+                <VCardTitle class="d-flex align-center justify-space-between pa-4 no-print">
+                    <span class="font-weight-bold">Factura Electrónica #{{ lastInvoice.id }}</span>
+                    <div class="d-flex gap-2">
+                        <VBtn
+                            color="primary"
+                            prepend-icon="ri-printer-line"
+                            @click="printInvoice"
+                        >
+                            Imprimir
+                        </VBtn>
+                        <IconBtn @click="showInvoicePreviewDialog = false">
+                            <VIcon icon="ri-close-line" />
+                        </IconBtn>
+                    </div>
+                </VCardTitle>
+                <VDivider class="no-print" />
+                <VCardText class="pa-0">
+                    <div
+                        id="st-invoice-print"
+                        class="st-invoice-sheet"
+                    >
+                        <div class="st-inv-header">
+                            <div>
+                                <img
+                                    :src="supertronickDarkLogo"
+                                    alt="Supertronick"
+                                    class="st-inv-logo"
+                                >
+                                <div class="st-inv-tag">ELITE SOUND • FACTURA ELECTRÓNICA</div>
+                                <div class="st-inv-meta">Almacén: {{ lastInvoice.warehouse }}</div>
+                            </div>
+                            <div class="st-inv-right">
+                                <div class="st-inv-num">N° {{ String(lastInvoice.id).padStart(6, '0') }}</div>
+                                <div class="st-inv-meta">Fecha: {{ lastInvoice.date }}</div>
+                            </div>
+                        </div>
+
+                        <div class="st-inv-client">
+                            <div><strong>Cliente:</strong> {{ lastInvoice.client.name }}</div>
+                            <div><strong>Cédula:</strong> {{ lastInvoice.client.document }}</div>
+                            <div><strong>Teléfono:</strong> {{ lastInvoice.client.phone }}</div>
+                        </div>
+
+                        <table class="st-inv-table">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th class="text-center">Cant.</th>
+                                    <th class="text-right">P. Unit (USD / Bs.)</th>
+                                    <th class="text-right">Total (USD / Bs.)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr
+                                    v-for="(item, idx) in lastInvoice.details"
+                                    :key="idx"
+                                >
+                                    <td>
+                                        <strong>{{ item.title }}</strong>
+                                    </td>
+                                    <td class="text-center">{{ item.quantity }}</td>
+                                    <td class="text-right">
+                                        <div>{{ toUsd(item.price) }}</div>
+                                        <div class="st-inv-bs">{{ toBs(item.price) }}</div>
+                                    </td>
+                                    <td class="text-right">
+                                        <div><strong>{{ toUsd(item.total) }}</strong></div>
+                                        <div class="st-inv-bs">{{ toBs(item.total) }}</div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="st-inv-footer">
+                            <div class="st-inv-qr">
+                                <img
+                                    src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https%3A%2F%2Fsupertronick.com"
+                                    alt="QR Supertronick"
+                                >
+                                <div class="st-inv-qr-text">
+                                    Escanea para visitar<br><strong>supertronick.com</strong>
+                                </div>
+                            </div>
+
+                            <div class="st-inv-totals">
+                                <div class="st-inv-row">
+                                    <span>Subtotal</span>
+                                    <span>{{ toUsd(lastInvoice.subtotal) }} ({{ toBs(lastInvoice.subtotal) }})</span>
+                                </div>
+                                <div
+                                    v-if="lastInvoice.discount > 0"
+                                    class="st-inv-row"
+                                >
+                                    <span>Descuento</span>
+                                    <span>- {{ toUsd(lastInvoice.discount) }}</span>
+                                </div>
+                                <div class="st-inv-row st-inv-grand">
+                                    <span>TOTAL USD</span>
+                                    <span>{{ toUsd(lastInvoice.total) }}</span>
+                                </div>
+                                <div class="st-inv-row st-inv-grand-bs">
+                                    <span>TOTAL BS. (BCV)</span>
+                                    <span>{{ toBs(lastInvoice.total) }}</span>
+                                </div>
+                                <div class="st-inv-row">
+                                    <span>Pagado</span>
+                                    <span>{{ toUsd(lastInvoice.paid) }} / {{ toBs(lastInvoice.paid) }}</span>
+                                </div>
+                                <div
+                                    v-if="lastInvoice.debt > 0"
+                                    class="st-inv-row"
+                                >
+                                    <span>Saldo pendiente</span>
+                                    <span>{{ toUsd(lastInvoice.debt) }} / {{ toBs(lastInvoice.debt) }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="st-inv-note">
+                            {{ lastInvoice.note || 'Gracias por su compra en Supertronick — Elite Sound.' }}
+                        </div>
+                    </div>
+                </VCardText>
+            </VCard>
+        </VDialog>
     </div>
 </template>
 <style>
 .custom-radio-icon{
     padding: 0.2rem !important;
 }
-.text-medium-emphasis{
-    display: none;
+.st-invoice-sheet {
+    background: #ffffff;
+    color: #141923;
+    padding: 32px;
+    font-family: Arial, sans-serif;
+}
+.st-inv-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 3px solid #83de5f;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+}
+.st-inv-logo {
+    height: 42px;
+    width: auto;
+    display: block;
+    margin-bottom: 6px;
+}
+.st-inv-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: #3a8b24;
+    letter-spacing: 0.12em;
+}
+.st-inv-right {
+    text-align: right;
+}
+.st-inv-num {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0e141d;
+}
+.st-inv-meta {
+    font-size: 12px;
+    color: #556070;
+    margin-top: 2px;
+}
+.st-inv-rate {
+    margin-top: 6px;
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #eaf9e4;
+    color: #216112;
+}
+.st-inv-client {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    background: #f5f7fa;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+.st-inv-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+    font-size: 13px;
+}
+.st-inv-table th {
+    background: #0e141d;
+    color: #ffffff;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.st-inv-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e5e9f0;
+    vertical-align: top;
+}
+.st-inv-sku {
+    font-size: 11px;
+    color: #6b7688;
+}
+.st-inv-bs {
+    font-size: 11px;
+    color: #3a8b24;
+    font-weight: 600;
+}
+.st-inv-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding-top: 12px;
+    border-top: 1px solid #e5e9f0;
+}
+.st-inv-qr {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.st-inv-qr img {
+    width: 104px;
+    height: 104px;
+    border: 1px solid #d7dde6;
+    padding: 4px;
+    border-radius: 8px;
+    background: #fff;
+}
+.st-inv-qr-text {
+    font-size: 12px;
+    color: #445060;
+    line-height: 1.4;
+}
+.st-inv-totals {
+    min-width: 280px;
+}
+.st-inv-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 4px 0;
+    font-size: 13px;
+}
+.st-inv-grand {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 2px solid #0e141d;
+    font-size: 17px;
+    font-weight: 900;
+    color: #0e141d;
+}
+.st-inv-grand-bs {
+    font-size: 15px;
+    font-weight: 800;
+    color: #2d7a1a;
+}
+.st-inv-note {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 11px;
+    color: #6b7688;
+}
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    #st-invoice-print,
+    #st-invoice-print * {
+        visibility: visible;
+    }
+    #st-invoice-print {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        padding: 20px;
+        background: #fff;
+    }
+    .no-print {
+        display: none !important;
+    }
 }
 </style>

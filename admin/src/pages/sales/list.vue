@@ -168,11 +168,15 @@ const downloadExcel = () => {
                                     :items="[
                                     {
                                         id: 1,
-                                        title: 'Cliente Final'
+                                        title: 'Cliente Bolivares'
                                     },
                                     {
                                         id: 2,
-                                        title: 'Cliente Empresa'
+                                        title: 'Cliente Divisas'
+                                    },
+                                    {
+                                        id: 3,
+                                        title: 'Cliente Cashea'
                                     }
                                     ]"
                                     item-title="title"
@@ -390,7 +394,7 @@ const downloadExcel = () => {
                         {{ item.client.full_name }}
                     </td>
                     <td style="text-wrap-mode: nowrap;">
-                        {{ item.type_client == 1 ? 'CLIENTE FINAL' : 'CLIENTE EMPRESA' }}
+                        {{ ({ 1: 'CLIENTE BOLIVARES', 2: 'CLIENTE DIVISAS', 3: 'CLIENTE CASHEA' })[Number(item.type_client)] || 'CLIENTE #' + item.type_client }}
                     </td>
                     <td style="text-wrap-mode: nowrap;">
                         {{ item.user.full_name }}

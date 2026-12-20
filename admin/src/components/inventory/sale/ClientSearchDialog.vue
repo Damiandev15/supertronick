@@ -96,7 +96,7 @@ const dialogVisibleUpdate = val => {
                       {{ list_client.n_document }}
                     </td>
                     <td>
-                      {{ list_client.type_client == 1 ? 'CLIENTE FINAL' : 'CLIENTE EMPRESA' }}
+                      {{ ({ 1: 'CLIENTE BOLIVARES', 2: 'CLIENTE DIVISAS', 3: 'CLIENTE CASHEA' })[Number(list_client.type_client)] || 'CLIENTE #' + list_client.type_client }}
                     </td>
                     <td>
                       <VBtn color="primary" @click="clientSelected(list_client)">

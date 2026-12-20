@@ -6,7 +6,7 @@ import {
 } from '@vueuse/core'
 import { useCurrency } from '../../../composables/useCurrency'
 
-const { fetchCurrency, formatPriceWithConversion } = useCurrency()
+const { currency, fetchCurrency, formatPriceWithConversion } = useCurrency()
 
 onMounted(() => {
   fetchCurrency()
@@ -53,6 +53,7 @@ const product = ref({
   sku: '',
   price_general: 0,
   price_company: 0,
+  price_cashea: 0,
   description: '',
   product_categorie_id: '',
   is_gift: 1,
@@ -119,31 +120,26 @@ const addStock = async () => {
     }, 25);
     return;
   }
-  if(!unit_stock_id.value){
-    setTimeout(() => {
-      warning_stock.value = "Necesitas seleccionar una unidad";
-    },25)
-    return;
-  }
+  const effectiveUnitId = unit_stock_id.value || units.value[0]?.id || 1
   if(stock.value <= 0){
     setTimeout(() => {
       warning_stock.value = "Necesitas ingresar un stock mayor a 0";
     },25)
     return;
   }
-  let IS_DUPLICITY = product_warehouses.value.find((pw) => pw.warehouse_id == warehouse_stock_id.value && pw.unit_id == unit_stock_id.value);
+  let IS_DUPLICITY = product_warehouses.value.find((pw) => pw.warehouse_id == warehouse_stock_id.value && pw.unit_id == effectiveUnitId);
   console.log(IS_DUPLICITY);
   if(IS_DUPLICITY){
     warning_stock.value = "Esta existencia ya existe, agregar una nueva";
     return;
   }
   let WAREHOUSE_SELECTED = warehouses.value.find((warehouse) => warehouse.id == warehouse_stock_id.value);
-  let UNIT_SELECTED = units.value.find((unit) => unit.id == unit_stock_id.value);
+  let UNIT_SELECTED = units.value.find((unit) => unit.id == effectiveUnitId) || { id: effectiveUnitId, name: 'Unidad' };
   let data = {
     product_id: route.params.id,
     warehouse_id: warehouse_stock_id.value,
     warehouse: WAREHOUSE_SELECTED,
-    unit_id: unit_stock_id.value,
+    unit_id: effectiveUnitId,
     unit: UNIT_SELECTED,
     stock: stock.value,
     umbral: umbral.value
@@ -194,13 +190,7 @@ const deleteStock = (product_warehouse) => {
 
 const addPrice = async () => {
   warning_price.value = null;
-  if(!unit_price_id.value){
-    setTimeout(() => {
-      warning_price.value = "Necesitas seleccionar un unidad";
-    }, 25);
-    return;
-  }
-
+  const effectivePriceUnitId = unit_price_id.value || units.value[0]?.id || 1
   if(!type_client_price.value){
     setTimeout(() => {
       warning_price.value = "Necesitas seleccionar un tipo de cliente";
@@ -216,7 +206,7 @@ const addPrice = async () => {
   }
 
   let IS_DUPLICITY = product_wallets.value.find((pw) => pw.sucursale_id == sucursale_price_id.value && 
-                                                            pw.unit_id == unit_price_id.value && 
+                                                            pw.unit_id == effectivePriceUnitId && 
                                                           pw.type_client == type_client_price.value)
   console.log(product_wallets.value,IS_DUPLICITY);
   if(IS_DUPLICITY){
@@ -225,13 +215,13 @@ const addPrice = async () => {
   }
 
   let SUCURSAL_SELECTED = sucursales.value.find((sucursale) => sucursale.id == sucursale_price_id.value);
-  let UNIT_SELECTED = units.value.find((unit) => unit.id == unit_price_id.value);
+  let UNIT_SELECTED = units.value.find((unit) => unit.id == effectivePriceUnitId) || { id: effectivePriceUnitId, name: 'Unidad' };
 
   let data = {
     product_id: route.params.id,
     type_client: type_client_price.value,
-    type_client_name: type_client_price.value == 1 ? 'Cliente Final' : 'Cliente Empresa',
-    unit_id: unit_price_id.value,
+    type_client_name: ({ 1: 'Cliente Bolivares', 2: 'Cliente Divisas', 3: 'Cliente Cashea' })[Number(type_client_price.value)] || `Cliente #${type_client_price.value}`,
+    unit_id: effectivePriceUnitId,
     unit: UNIT_SELECTED,
     sucursale_id: sucursale_price_id.value,
     sucursale: SUCURSAL_SELECTED,
@@ -308,39 +298,15 @@ const update = async() => {
       }, 15);
       return;
     }
-    if(!product.value.description){
-      setTimeout(() => {
-        warning.value = "Es requerido ingresar una descripción del producto";
-      }, 15);
-      return;
-    }
     if(!product.value.product_categorie_id){
       setTimeout(() => {
         warning.value = "Es requerido seleccionar una categoria para el producto";
       }, 15);
       return;
     }
-    if(product.value.importe_iva < 0){
-      setTimeout(() => {
-        warning.value = "Es requerido ingresar un importe iva mayor a 0 para el producto";
-      }, 15);
-      return;
-    }
     if(product.value.warranty_day < 0){
       setTimeout(() => {
         warning.value = "Es requerido ingresar dias de garantia mayor a 0 para el producto";
-      }, 15);
-      return;
-    }
-    // if(fileData.value.length == 0){
-    //   setTimeout(() => {
-    //     warning.value = "Es requerido agregar una imagen al producto";
-    //   }, 15);
-    //   return;
-    // }
-    if(product.value.is_discount == 2 && product.value.max_discount <= 0){
-      setTimeout(() => {
-        warning.value = "Es requerido agregar una descuento maximo al producto";
       }, 15);
       return;
     }
@@ -499,7 +465,7 @@ definePage({ meta: { permission: 'edit_product', } });
               </VCol>
               <VCol
                 cols="12"
-                md="4"
+                md="3"
               >
                 <VTextField
                   label="Sku: "
@@ -509,23 +475,36 @@ definePage({ meta: { permission: 'edit_product', } });
               </VCol>
               <VCol
                 cols="12"
-                md="4"
+                md="3"
               >
                 <VTextField
-                  label="Precio (Cliente Final):"
+                  :label="`Cliente Bolívares (${currency.base_currency || 'USD'})`"
                   v-model="product.price_general"
                   placeholder="$ 50"
                 />
+                <CurrencyBadge :amount="product.price_general" />
               </VCol>
               <VCol
                 cols="12"
-                md="4"
+                md="3"
               >
                 <VTextField
-                  label="Precio (Cliente Empresa):"
+                  :label="`Cliente Divisas (${currency.base_currency || 'USD'})`"
                   v-model="product.price_company"
                   placeholder="$ 100"
                 />
+                <CurrencyBadge :amount="product.price_company" />
+              </VCol>
+              <VCol
+                cols="12"
+                md="3"
+              >
+                <VTextField
+                  :label="`Cliente Cashea (${currency.base_currency || 'USD'})`"
+                  v-model="product.price_cashea"
+                  placeholder="$ 100"
+                />
+                <CurrencyBadge :amount="product.price_cashea" />
               </VCol>
               <VCol>
                 <VLabel class="mb-1">
@@ -700,6 +679,7 @@ definePage({ meta: { permission: 'edit_product', } });
               <VCol
                 cols="3"
                 md="3"
+                class="d-none"
               >
                 <VSelect
                   :items="units"
@@ -765,9 +745,6 @@ definePage({ meta: { permission: 'edit_product', } });
                     Almacen
                   </th>
                   <th class="text-uppercase">
-                    Unidad
-                  </th>
-                  <th class="text-uppercase">
                     Stock
                   </th>
                   <th class="text-uppercase">
@@ -785,9 +762,6 @@ definePage({ meta: { permission: 'edit_product', } });
                   <tr v-for="(product_warehouse, index) in product_warehouses" :key="index">
                     <td>
                       {{ product_warehouse.warehouse.name }}
-                    </td>
-                    <td>
-                      {{ product_warehouse.unit.name }}
                     </td>
                     <td>
                       {{ product_warehouse.stock }}
@@ -851,6 +825,7 @@ definePage({ meta: { permission: 'edit_product', } });
               <VCol
                 cols="4"
                 md="3"
+                class="d-none"
               >
                 <VSelect
                   :items="units"
@@ -869,11 +844,15 @@ definePage({ meta: { permission: 'edit_product', } });
                   :items="[
                     {
                       id: 1,
-                      name: 'Cliente Final'
+                      name: 'Cliente Bolivares'
                     },
                     {
                       id: 2,
-                      name: 'Cliente Empresa'
+                      name: 'Cliente Divisas'
+                    },
+                    {
+                      id: 3,
+                      name: 'Cliente Cashea'
                     },
                   ]"
                   item-title="name"
@@ -927,9 +906,6 @@ definePage({ meta: { permission: 'edit_product', } });
                     Sucursal
                   </th>
                   <th class="text-uppercase">
-                    Unidad
-                  </th>
-                  <th class="text-uppercase">
                     Tipo de Cliente
                   </th>
                   <th class="text-uppercase">
@@ -944,9 +920,6 @@ definePage({ meta: { permission: 'edit_product', } });
                 <tr v-for="(product_wallet, index) in product_wallets" :key="index">
                   <td>
                     {{ product_wallet.sucursale ? product_wallet.sucursale.name : '---' }}
-                  </td>
-                  <td>
-                    {{ product_wallet.unit.name }}
                   </td>
                   <td>
                     {{ product_wallet.type_client_name }}
@@ -1002,34 +975,6 @@ definePage({ meta: { permission: 'edit_product', } });
               >
               </VSelect>
 
-              <div>
-                <p class="my-0">¿Regalo?</p>
-                <VCheckbox
-                  label="SI"
-                  value="2"
-                  v-model="product.is_gift"
-                />
-              </div>
-
-              <div class="d-flex">
-                <div>
-                  <p class="my-0">¿Tiene Descuento?</p>
-                  <VCheckbox
-                    label="SI"
-                    value="2"
-                    v-model="product.is_discount"
-                  />
-                </div>
-                <div class="ml-5" v-if="product.is_discount == 2">
-                  <VTextField
-                      label="% de descuento maximo:"
-                      type="number"
-                      v-model="product.max_discount"
-                      placeholder="18%"
-                    />
-                </div>
-              </div>
-
               <VTextField
                 label="Dias de Garantia:"
                 type="number"
@@ -1043,32 +988,6 @@ definePage({ meta: { permission: 'edit_product', } });
         <VCard title="Especificaciones" class="my-5">
           <VCardText>
             <div class="d-flex flex-column gap-y-5">
-              <VSelect
-                placeholder="Seleccionar"
-                label="Tipo de Impuesto"
-                :items="[
-                  {
-                    id: 1,
-                    title: 'Sujeto a Impuesto',
-                  },
-                  {
-                    id: 2,
-                    title: 'Libre de Impuesto',
-                  }
-                ]"
-                item-title="title"
-                item-value="id"
-                v-model="product.tax_selected"
-              >
-              </VSelect>
-                  
-              <VTextField
-                label="Importe IVA:"
-                type="number"
-                v-model="product.importe_iva"
-                placeholder="18%"
-              />
-
               <VSelect
                 placeholder="Seleccionar"
                 label="Disponibilidad"

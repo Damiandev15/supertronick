@@ -27,7 +27,7 @@
             <tr>
                 <td>{{$sale->id}}</td>
                 <td>{{$sale->client->full_name}}</td>
-                <td> {{$sale->type_client == 1 ? 'CLIENTE FINAL' : 'CLIENTE EMPRESA'}} </td>
+                <td> {{ match((int) $sale->type_client) { 1 => 'CLIENTE BOLIVARES', 2 => 'CLIENTE DIVISAS', 3 => 'CLIENTE CASHEA', default => 'CLIENTE' } }} </td>
                 <td> {{$sale->user->name.' '.$sale->user->surname}} </td>
                 <td> {{$sale->sucursale->name}} </td>
                 <td> {{ $currSym }} {{$sale->discount}} </td>

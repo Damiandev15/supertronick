@@ -527,7 +527,7 @@
       </td>
     </tr>
     <tr>
-        <td>TIPO CLIENTE: {{$sale->client->type_client == 1 ? 'CLIENTE FINAL' : 'CLIENTE EMPRESA'}}</td>
+        <td>TIPO CLIENTE: {{ match((int) ($sale->client?->type_client ?? $sale->type_client)) { 1 => 'CLIENTE BOLIVARES', 2 => 'CLIENTE DIVISAS', 3 => 'CLIENTE CASHEA', default => 'CLIENTE' } }}</td>
         <td>TELÉFONO: {{$sale->client->phone}}</td>
     </tr>
     <div class="" style="display: block;width:100%;border:1px solid black;height:1px;"></div>
@@ -630,9 +630,14 @@
     </tbody>
   </table>
 
-    <div class="footer">
-        <div class="footer-info">
-            <span> ANOTACIONES FINALES: {{$sale->description}} </span>
+    <div class="footer" style="margin-top: 24px; border-top: 1px solid #ddd; padding-top: 14px; display: table; width: 100%;">
+        <div class="footer-info" style="display: table-cell; vertical-align: middle;">
+            <span style="font-size: 12px;"><strong>ANOTACIONES FINALES:</strong> {{$sale->description ?: 'Gracias por su compra en Supertronick — Elite Sound.'}}</span>
+            <br><br>
+            <span style="font-size: 11px; color: #555;">Escanea el código QR para visitar nuestro catálogo digital en <strong>https://supertronick.com</strong></span>
+        </div>
+        <div style="display: table-cell; width: 110px; text-align: right; vertical-align: middle;">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=https%3A%2F%2Fsupertronick.com" alt="QR Supertronick" style="width: 96px; height: 96px; border: 1px solid #ccc; padding: 4px; border-radius: 6px;">
         </div>
     </div>
 

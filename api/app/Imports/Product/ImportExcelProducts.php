@@ -95,7 +95,11 @@ class ImportExcelProducts implements ToModel,WithHeadingRow,WithValidation
         // 3. CREAR UN PRECIO MULTIPLE DEL PRODUCTO
         $PRODUCT_PRICE_MULTITPLE = ProductWallet::create([
             "product_id" => $PRODUCT->id,
-            "type_client" => Str::upper($row["tipo_de_cliente"]) == 'CLIENTE FINAL' ? 1 : 2,
+            "type_client" => match(Str::upper(trim($row["tipo_de_cliente"] ?? ''))) {
+                'CLIENTE DIVISAS', 'CLIENTE EMPRESA' => 2,
+                'CLIENTE CASHEA' => 3,
+                default => 1,
+            },
             "sucursale_id" => $sucursale->id,
             "unit_id" => $unit_price->id,
             "price" => $row["precio"]

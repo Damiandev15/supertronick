@@ -52,15 +52,9 @@ export default [
         permission: 'settings',
         icon: { icon: 'ri-radio-button-line' },
       },
-      {
-        title: 'Unidades',
-        to: 'configuration-units',
-        permission: 'settings',
-        icon: { icon: 'ri-radio-button-line' },
-      },
     ],
   },
-  { heading: 'Comercial',permissions: ['list_product','register_product','list_client','register_sale','list_sale','return'] },
+  { heading: 'Comercial',permissions: ['list_product','register_product','register_sale','list_sale','return'] },
   {
     title: 'Productos',
     icon: { icon: 'ri-product-hunt-line' },
@@ -78,12 +72,6 @@ export default [
         icon: { icon: 'ri-radio-button-line' },
       },
     ],
-  },
-  {
-    title: 'Clientes',
-    icon: { icon: 'ri-p2p-line' },
-    permission: 'list_client',
-    to: 'client-list',
   },
   {
     title: 'Ventas',
@@ -147,12 +135,6 @@ export default [
     ],
   },
   {
-    title: 'Conversión',
-    icon: { icon: 'ri-file-ppt-2-line' },
-    permission: 'conversions',
-    to: 'conversion-list',
-  },
-  {
     title: 'Kardex',
     to: { name: 'kardex' },
     permission: 'kardex',
@@ -172,13 +154,7 @@ export default [
     icon: { icon: 'ri-tv-2-line' },
     target: '_blank',
   },
-  { heading: 'Servicio Audio', permissions: ['manage_quotes', 'manage_warranties', 'manage_service_orders'] },
-  {
-    title: 'Cotizaciones PDF',
-    to: { name: 'audio-quotes' },
-    permission: 'manage_quotes',
-    icon: { icon: 'ri-file-text-line' },
-  },
+  { heading: 'Servicio Audio', permissions: ['manage_warranties', 'manage_service_orders'] },
   {
     title: 'Garantías y Seriales',
     to: { name: 'audio-warranties' },

@@ -16,15 +16,34 @@ class CurrencyController extends Controller
     {
         $setting = CurrencySetting::current();
 
-        // Auto-sync from DolarApi if stale (> 30 minutes) and auto_bcv is enabled
-        if (
-            $setting->auto_bcv &&
-            (!$setting->last_synced_at || $setting->last_synced_at->diffInMinutes(now()) >= 30 || $setting->bcv_rate <= 1)
-        ) {
+        // Auto-sync at 9:00 AM and 3:00 PM (America/Caracas), or if stale/missing
+        $needsSync = $setting->auto_bcv && (
+            !$setting->last_synced_at
+            || $setting->bcv_rate <= 1
+            || $setting->last_synced_at->diffInMinutes(now()) >= 30
+            || $this->crossedScheduledSlot($setting->last_synced_at)
+        );
+
+        if ($needsSync) {
             $this->fetchAndStoreBcv($setting);
         }
 
         return response()->json($this->formatResponse($setting->fresh()));
+    }
+
+    private function crossedScheduledSlot($lastSyncedAt): bool
+    {
+        $nowVe = now('America/Caracas');
+        $lastVe = $lastSyncedAt->copy()->setTimezone('America/Caracas');
+
+        foreach (['09:00', '15:00'] as $time) {
+            $slot = $nowVe->copy()->setTimeFromTimeString($time);
+            if ($nowVe->greaterThanOrEqualTo($slot) && $lastVe->lessThan($slot)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function show()
@@ -78,10 +97,13 @@ class CurrencyController extends Controller
         ]);
     }
 
-    private function fetchAndStoreBcv(CurrencySetting $setting): array
+    public function fetchAndStoreBcv(CurrencySetting $setting): array
     {
         try {
-            $response = Http::timeout(6)->get(self::DOLAR_API_URL);
+            $response = Http::timeout(8)
+                ->withHeaders(['Accept' => 'application/json', 'User-Agent' => 'Supertronick/1.0'])
+                ->get(self::DOLAR_API_URL);
+
             if ($response->successful()) {
                 $data = $response->json();
                 $rate = (float) ($data['promedio'] ?? $data['venta'] ?? 0);
@@ -89,12 +111,37 @@ class CurrencyController extends Controller
                     $setting->bcv_rate = $rate;
                     $setting->last_synced_at = now();
                     $setting->save();
-                    return ['ok' => true, 'rate' => $rate];
+
+                    return [
+                        'ok' => true,
+                        'rate' => $rate,
+                        'updated_at_source' => $data['fechaActualizacion'] ?? null,
+                    ];
                 }
             }
+
+            // Fallback: listar todos los dólares y filtrar fuente = "oficial"
+            $fallback = Http::timeout(8)->get('https://ve.dolarapi.com/v1/dolares');
+            if ($fallback->successful()) {
+                $oficial = collect($fallback->json())->firstWhere('fuente', 'oficial');
+                $rate = (float) ($oficial['promedio'] ?? $oficial['venta'] ?? 0);
+                if ($rate > 0) {
+                    $setting->bcv_rate = $rate;
+                    $setting->last_synced_at = now();
+                    $setting->save();
+
+                    return [
+                        'ok' => true,
+                        'rate' => $rate,
+                        'updated_at_source' => $oficial['fechaActualizacion'] ?? null,
+                    ];
+                }
+            }
+
             return ['ok' => false, 'error' => 'Respuesta inválida de DolarApi'];
         } catch (\Throwable $e) {
             Log::warning('DolarApi BCV sync failed: ' . $e->getMessage());
+
             return ['ok' => false, 'error' => $e->getMessage()];
         }
     }

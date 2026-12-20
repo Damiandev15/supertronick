@@ -184,11 +184,15 @@ onMounted(() => {
                   :items="[
                     {
                       id: 1,
-                      name: 'Cliente Final'
+                      name: 'Cliente Bolivares'
                     },
                     {
                       id: 2,
-                      name: 'Cliente Empresa'
+                      name: 'Cliente Divisas'
+                    },
+                    {
+                      id: 3,
+                      name: 'Cliente Cashea'
                     },
                   ]"
                   item-title="name"

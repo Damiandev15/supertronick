@@ -66,20 +66,18 @@ class SaleController extends Controller
         ]);
     }
 
-    public function search_client(Request $request) 
+    public function search_client(Request $request)
     {
-        $search = $request->get("search");
+        $search = trim((string) $request->get("search", ""));
 
-        if(!$search){
-            return response()->json([
-                "clients" => []
-            ]);
+        $query = Client::where("state", 1)->orderBy("id", "asc");
+        if ($search !== "") {
+            $query->where(DB::raw("clients.full_name || '' || COALESCE(clients.n_document,'') || '' || COALESCE(clients.phone,'') || '' || COALESCE(clients.email,'')"), "ilike", "%".$search."%");
+        } else {
+            $query->limit(50);
         }
 
-        $clients = Client::where(DB::raw("clients.full_name || '' || clients.n_document || '' || clients.phone || '' || COALESCE(clients.email,'')"),"ilike","%".$search."%")
-                    ->orderBy("id","desc")
-                    ->where("state",1)
-                    ->get();
+        $clients = $query->get();
 
         return response()->json([
             "clients" => $clients->map(function($client) {
@@ -96,18 +94,17 @@ class SaleController extends Controller
     }
 
     public function search_product(Request $request){
-        $search = $request->get("search");
+        $search = trim((string) $request->get("search", ""));
 
-        if(!$search){
-            return response()->json([
-                "products" => []
-            ]);
+        $query = Product::where("state", 1)->orderBy("id", "desc");
+
+        if ($search !== "") {
+            $query->where(DB::raw("products.title || '' || COALESCE(products.sku,'')"), "ilike", "%".$search."%");
+        } else {
+            $query->limit(30);
         }
 
-        $products = Product::where(DB::raw("products.title || '' || products.sku"),"ilike","%".$search."%")
-                    ->orderBy("id","desc")
-                    ->where("state",1)
-                    ->get();
+        $products = $query->get();
 
         return response()->json([
             "products" => ProductCollection::make($products),
@@ -125,7 +122,7 @@ class SaleController extends Controller
         $state_payment = $request->state_payment;
         $search_product = $request->search_product;
 
-        $sales = Sale::filterAdvance($search,$type_client,$search_client,$start_date,$end_date,$type,$state_entrega,$state_payment,$search_product)
+        $sales = Sale::filterAdvance($search,$type_client,$search_client,$start_date,$end_date,$type,$state_entrega,$state_payment,$search_product,auth('api')->user())
                     ->orderBy("id","desc")
                     ->get();
         
@@ -332,6 +329,7 @@ class SaleController extends Controller
         
         return response()->json([
             "message" => 200,
+            "sale_id" => $sale->id,
         ]);
     }
 
@@ -362,6 +360,7 @@ class SaleController extends Controller
 
         return response()->json([
             "message" => 200,
+            "sale_id" => $sale->id,
         ]);
     }
 
@@ -375,6 +374,7 @@ class SaleController extends Controller
         $sale->delete();
         return response()->json([
             "message" => 200,
+            "sale_id" => $sale->id,
         ]);
     }
 }

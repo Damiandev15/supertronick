@@ -79,3 +79,24 @@
   max-width: 100%;
   min-width: 0;
 }
+
+/* Fix contraste de tooltips (VTooltip) en modo oscuro y claro */
+.v-tooltip > .v-overlay__content {
+  background: #1f2735 !important;
+  color: #f4f7fb !important;
+  border: 1px solid rgba(131, 222, 95, 0.35);
+  font-weight: 600;
+  font-size: 0.78rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* Mejor visibilidad de paginación en modo oscuro */
+.v-theme--dark .v-pagination .v-btn {
+  color: #dce4ef;
+}
+
+.v-theme--dark .v-pagination .v-pagination__item--is-active .v-btn {
+  background: rgba(131, 222, 95, 0.22) !important;
+  color: #83de5f !important;
+  border: 1px solid rgba(131, 222, 95, 0.55);
+}

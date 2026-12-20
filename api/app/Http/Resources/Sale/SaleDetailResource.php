@@ -41,7 +41,12 @@ class SaleDetailResource extends JsonResource
                     return [
                         "id" => $wallet->id,
                         "type_client" => $wallet->type_client,
-                        "type_client_name" => $wallet->type_client == 1 ? 'Cliente Final' : 'Cliente Empresa',
+                        "type_client_name" => match((int) $wallet->type_client) {
+                        1 => 'Cliente Bolivares',
+                        2 => 'Cliente Divisas',
+                        3 => 'Cliente Cashea',
+                        default => 'Cliente #' . $wallet->type_client,
+                    },
                         "sucursale_id" => $wallet->sucursale_id,
                         "sucursale" => $wallet->sucursale ? [
                             "name" => $wallet->sucursale?->name,
@@ -65,17 +70,17 @@ class SaleDetailResource extends JsonResource
             ],
             "product_categorie_id" => $this->resource->product_categorie_id,
             "product_categorie" => [
-                "title" => $this->resource->product_categorie->title,
+                "title" => $this->resource->product_categorie?->title,
             ],
             "unit_id" => $this->resource->unit_id,
             "unit" => [
-                "id" => $this->resource->unit->id,
-                "name" => $this->resource->unit->name,
+                "id" => $this->resource->unit?->id,
+                "name" => $this->resource->unit?->name ?? 'Unidad',
             ],
             "warehouse_id" => $this->resource->warehouse_id,
             "warehouse" => [
-                "id" => $this->resource->warehouse->id,
-                "name" => $this->resource->warehouse->name,
+                "id" => $this->resource->warehouse?->id,
+                "name" => $this->resource->warehouse?->name,
             ],
             "quantity" => $this->resource->quantity,
             "price" => $this->resource->price_unit,

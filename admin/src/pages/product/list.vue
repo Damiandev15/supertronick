@@ -158,10 +158,17 @@ const downloadExcel = () => {
     <div>
         <VCard title="🖥️ Productos">
             <VCardText>
-                <VRow class="">
-                    <VCol cols="10">
-                        <VRow>
-                            <VCol cols="3">
+                <VRow class="align-center">
+                    <VCol
+                        cols="12"
+                        lg="9"
+                    >
+                        <VRow dense>
+                            <VCol
+                                cols="12"
+                                sm="6"
+                                md="3"
+                            >
                                 <VTextField
                                     placeholder="Buscar producto"
                                     density="compact"
@@ -189,16 +196,6 @@ const downloadExcel = () => {
                                     placeholder="Seleccionar"
                                     v-model="warehouse_stock_id"
                                     label="Almacenes"
-                                />
-                            </VCol>
-                            <VCol cols="3">
-                                <VSelect
-                                :items="units"
-                                item-title="name"
-                                item-value="id"
-                                placeholder="Seleccionar"
-                                v-model="unit_stock_id"
-                                label="Unidades"
                                 />
                             </VCol>
                             <VCol cols="3">
@@ -231,30 +228,13 @@ const downloadExcel = () => {
                                 >
                                 </VSelect>
                             </VCol>
-                            <VCol cols="2">
-                                <VSelect
-                                    placeholder="¿Regalo?"
-                                    label="¿Regalo?"
-                                    :items="[
-                                    {
-                                        id: 1,
-                                        title: 'NO'
-                                    },
-                                    {
-                                        id: 2,
-                                        title: 'SI'
-                                    }
-                                    ]"
-                                    item-title="title"
-                                    item-value="id"
-                                    v-model="is_gift"
-                                >
-                                </VSelect>
-                            </VCol>
-                            <VCol cols="4">
+                            <VCol
+                                cols="12"
+                                sm="auto"
+                                class="d-flex align-center flex-wrap gap-2"
+                            >
                                 <VBtn
                                     color="info"
-                                    class="mx-1"
                                     prepend-icon="ri-search-2-line"
                                     @click="list()"
                                 >
@@ -267,7 +247,6 @@ const downloadExcel = () => {
                                 </VBtn>
                                 <VBtn
                                     color="secondary"
-                                    class="mx-1"
                                     prepend-icon="ri-restart-line"
                                     @click="reset()"
                                 >
@@ -275,12 +254,11 @@ const downloadExcel = () => {
                                         activator="parent"
                                         location="top"
                                     >
-                                        Limpieza
+                                        Limpiar filtros
                                     </VTooltip>
                                 </VBtn>
                                 <VBtn
                                     color="success"
-                                    class="mx-1"
                                     prepend-icon="ri-file-excel-2-line"
                                     @click="downloadExcel()"
                                 >
@@ -293,7 +271,7 @@ const downloadExcel = () => {
                                 </VBtn>
                                 <VBtn
                                     color="success"
-                                    class="mx-1"
+                                    variant="tonal"
                                     prepend-icon="ri-file-excel-line"
                                     @click="isImportExcelProductDialogVisible = !isImportExcelProductDialogVisible"
                                 >
@@ -307,8 +285,17 @@ const downloadExcel = () => {
                             </VCol>
                         </VRow>
                     </VCol>
-                    <VCol cols="2" class="text-end">
-                        <VBtn v-if="isPermission('register_product')" @click="router.push({name: 'product-add'})">
+                    <VCol
+                        cols="12"
+                        lg="3"
+                        class="d-flex justify-lg-end justify-start"
+                    >
+                        <VBtn
+                            v-if="isPermission('register_product')"
+                            color="primary"
+                            class="text-no-wrap"
+                            @click="router.push({name: 'product-add'})"
+                        >
                             Agregar Producto
                             <VIcon
                                 end
@@ -329,20 +316,13 @@ const downloadExcel = () => {
                         SKU
                     </th>
                     <th class="text-uppercase">
-                        Categoria
+                        Categoría
                     </th>
                     <th class="text-uppercase">
-                        ¿Es un regalo?
+                        Stock
                     </th>
                     <th class="text-uppercase">
-                        ¿Tiene descuento?
-                    </th>
-
-                    <th class="text-uppercase">
-                        Importe Iva
-                    </th>
-                    <th class="text-uppercase">
-                        Dias de garantia
+                        Días de garantía
                     </th>
                     <th class="text-uppercase">
                         Estado
@@ -350,8 +330,8 @@ const downloadExcel = () => {
                     <th class="text-uppercase">
                         Fecha de registro
                     </th>
-                    <th class="text-uppercase">
-                        Action
+                    <th class="text-uppercase text-right">
+                        Acciones
                     </th>
                 </tr>
                </thead>
@@ -362,9 +342,10 @@ const downloadExcel = () => {
                     :key="item.id"
                 >
                     <td>
-                        <div class="d-flex align-center">
+                        <div class="d-flex align-center py-2">
                             <VAvatar
-                                size="32"
+                                size="38"
+                                rounded="lg"
                                 :color="item.imagen ? '' : 'primary'"
                                 :class="item.imagen ? '' : 'v-avatar-light-bg primary--text'"
                                 :variant="!item.imagen ? 'tonal' : undefined"
@@ -372,61 +353,73 @@ const downloadExcel = () => {
                             <VImg
                                 v-if="item.imagen"
                                 :src="item.imagen"
+                                cover
                             />
                             <span
                                 v-else
-                                class="text-sm"
+                                class="text-sm font-weight-bold"
                             >{{ avatarText(item.title) }}</span>
                             </VAvatar>
-                            <div class="d-flex ms-3">
+                            <div class="ms-3 font-weight-medium">
                                 {{ item.title }}
                             </div>
                         </div>
-                        <VChip color="primary" v-if="item.state_stock == 1">
-                            DISPONIBLE
-                        </VChip>
-                        <VChip color="warning" v-if="item.state_stock == 2">
-                            POR AGOTAR
-                        </VChip>
-                        <VChip color="error" v-if="item.state_stock == 3">
-                            AGOTADO
-                        </VChip>
                     </td>
-                    <td>
+                    <td class="text-no-wrap">
                         {{ item.sku }}
                     </td>
                     <td>
-                        {{ item.product_categorie.name }}
+                        {{ item.product_categorie?.name || '—' }}
                     </td>
                     <td>
-                        {{ item.is_gift == 1 ? 'NO' : 'SI' }}
-                    </td>
-                    <td>
-                        {{ item.is_discount == 1 ? 'NO' : 'SI' }}
-                        <br>
-                        <span v-if="item.is_discount == 2" style="text-wrap-mode: nowrap;">Descuento: {{ item.max_discount }} %</span>
-                    </td>
-                    <td>
-                        {{ item.importe_iva }}
-                    </td>
-                    <td>
-                        {{ item.warranty_day }} dias
-                    </td>
-                    <td>
-                        <VChip color="primary" v-if="item.state == 1">
-                            Activo
+                        <VChip
+                            v-if="item.state_stock == 1"
+                            color="success"
+                            size="small"
+                            variant="tonal"
+                            class="font-weight-semibold"
+                        >
+                            Disponible
                         </VChip>
-                        <VChip color="error" v-if="item.state == 2">
-                            Inactivo
+                        <VChip
+                            v-else-if="item.state_stock == 2"
+                            color="warning"
+                            size="small"
+                            variant="tonal"
+                            class="font-weight-semibold"
+                        >
+                            Por agotar
+                        </VChip>
+                        <VChip
+                            v-else
+                            color="error"
+                            size="small"
+                            variant="tonal"
+                            class="font-weight-semibold"
+                        >
+                            Agotado
                         </VChip>
                     </td>
+                    <td class="text-no-wrap">
+                        {{ item.warranty_day }} días
+                    </td>
                     <td>
+                        <VChip
+                            :color="item.state == 1 ? 'success' : 'error'"
+                            size="small"
+                            variant="tonal"
+                        >
+                            {{ item.state == 1 ? 'Activo' : 'Inactivo' }}
+                        </VChip>
+                    </td>
+                    <td class="text-no-wrap text-caption">
                         {{ item.created_at }}
                     </td>
-                    <td>
-                        <div class="d-flex gap-1">
+                    <td class="text-right text-no-wrap">
+                        <div class="d-inline-flex gap-1">
                             <IconBtn
                                 size="small"
+                                title="Editar"
                                 @click="editItem(item)"
                                 v-if="isPermission('edit_product')"
                             >
@@ -434,6 +427,8 @@ const downloadExcel = () => {
                             </IconBtn>
                             <IconBtn
                                 size="small"
+                                color="error"
+                                title="Eliminar"
                                 @click="deleteItem(item)"
                                 v-if="isPermission('delete_product')"
                             >
@@ -444,10 +439,20 @@ const downloadExcel = () => {
                 </tr>
                </tbody>
             </VTable>
-            <VPagination
-                v-model="currentPage"
-                :length="totalPage"
-            />
+            <div
+                v-if="totalPage > 0"
+                class="d-flex align-center justify-space-between flex-wrap gap-3 pa-4"
+            >
+                <span class="text-caption text-medium-emphasis">
+                    Página {{ currentPage }} de {{ totalPage }}
+                </span>
+                <VPagination
+                    v-model="currentPage"
+                    :length="totalPage"
+                    :total-visible="5"
+                    density="comfortable"
+                />
+            </div>
         </VCard>
         <ImportExcelProduct v-model:isDialogVisible="isImportExcelProductDialogVisible" @importExcelProduct="importProducts()"></ImportExcelProduct>
         <ProductDeleteDialog v-if="product_selected_delete && isProductDeleteDialogVisible" v-model:isDialogVisible="isProductDeleteDialogVisible" :productSelected="product_selected_delete" @deleteProduct="addDeleteProduct"></ProductDeleteDialog>

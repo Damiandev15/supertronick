@@ -12,7 +12,41 @@ const warranties = ref([])
 const dialog = ref(false)
 const isEditing = ref(false)
 const editingId = ref(null)
+const productOptions = ref([])
+const loadingProducts = ref(false)
+const selectedProductObj = ref(null)
 const snackbar = ref({ show: false, text: '', color: 'success' })
+
+const loadProductOptions = async (q = '') => {
+  loadingProducts.value = true
+  try {
+    const resp = await $api(`sales/search_product?search=${encodeURIComponent(q || '')}`, { method: 'GET' })
+
+    productOptions.value = resp.products?.data || []
+  }
+  catch (err) {
+    console.error(err)
+  }
+  finally {
+    loadingProducts.value = false
+  }
+}
+
+const onProductSelect = val => {
+  if (!val) {
+    form.value.product_name = ''
+
+    return
+  }
+  if (typeof val === 'string') {
+    form.value.product_name = val
+
+    return
+  }
+  form.value.product_name = val.title || ''
+  if (val.sku)
+    form.value.serial_number = val.sku
+}
 
 const notify = (text, color = 'success') => {
   snackbar.value = { show: true, text, color }
@@ -70,6 +104,8 @@ const loadWarranties = async () => {
 const openCreate = () => {
   isEditing.value = false
   editingId.value = null
+  selectedProductObj.value = null
+  loadProductOptions('')
   form.value = {
     product_name: '',
     serial_number: '',
@@ -307,10 +343,18 @@ onMounted(loadWarranties)
               cols="12"
               md="7"
             >
-              <VTextField
-                v-model="form.product_name"
+              <VAutocomplete
+                v-model="selectedProductObj"
+                :items="productOptions"
+                :loading="loadingProducts"
+                item-title="title"
+                item-value="id"
+                return-object
                 label="Equipo / Producto"
-                required
+                placeholder="Buscar o seleccionar producto..."
+                clearable
+                @update:search="val => loadProductOptions(val || '')"
+                @update:model-value="onProductSelect"
               />
             </VCol>
             <VCol
@@ -320,6 +364,7 @@ onMounted(loadWarranties)
               <VTextField
                 v-model="form.serial_number"
                 label="Número de serial"
+                readonly
                 required
               />
             </VCol>

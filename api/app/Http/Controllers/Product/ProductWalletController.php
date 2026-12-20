@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Product;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Models\Config\Unit;
 use App\Models\Product\ProductWallet;
 
 class ProductWalletController extends Controller
@@ -23,7 +24,7 @@ class ProductWalletController extends Controller
     {
         $product_id = $request->product_id;
         $type_client = $request->type_client;
-        $unit_id = $request->unit_id;
+        $unit_id = $request->unit_id ?: (Unit::orderBy('id')->value('id') ?? 1);
         $sucursale_id = $request->sucursale_id;
         $price = $request->price;
 
@@ -39,7 +40,12 @@ class ProductWalletController extends Controller
             "product_wallet" => [
                 "id" => $product_wallet->id,
                 "type_client" => $product_wallet->type_client,
-                "type_client_name" => $product_wallet->type_client == 1 ? 'Cliente Final' : 'Cliente Empresa',
+                "type_client_name" => match((int) $product_wallet->type_client) {
+                    1 => 'Cliente Bolivares',
+                    2 => 'Cliente Divisas',
+                    3 => 'Cliente Cashea',
+                    default => 'Cliente #' . $product_wallet->type_client,
+                },
                 "sucursale_id" => $product_wallet->sucursale_id,
                 "sucursale" => $product_wallet->sucursale ? [
                     "name" => $product_wallet->sucursale?->name,
@@ -69,7 +75,7 @@ class ProductWalletController extends Controller
         //
         $product_id = $request->product_id;
         $sucursale_id = $request->sucursale_id;
-        $unit_id = $request->unit_id;
+        $unit_id = $request->unit_id ?: (Unit::orderBy('id')->value('id') ?? 1);
         $price = $request->price;
         $type_client = $request->type_client;
 
@@ -96,7 +102,12 @@ class ProductWalletController extends Controller
             "product_wallet" => [
                 "id" => $product_wallet->id,
                 "type_client" => $product_wallet->type_client,
-                "type_client_name" => $product_wallet->type_client == 1 ? 'Cliente Final' : 'Cliente Empresa',
+                "type_client_name" => match((int) $product_wallet->type_client) {
+                    1 => 'Cliente Bolivares',
+                    2 => 'Cliente Divisas',
+                    3 => 'Cliente Cashea',
+                    default => 'Cliente #' . $product_wallet->type_client,
+                },
                 "sucursale_id" => $product_wallet->sucursale_id,
                 "sucursale" => $product_wallet->sucursale ? [
                     "name" => $product_wallet->sucursale?->name,
