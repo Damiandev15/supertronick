@@ -29,7 +29,7 @@ class RefoundProductMessageText extends Command
      */
     public function handle()
     {
-        date_default_timezone_set('America/Lima');
+        date_default_timezone_set('America/Caracas');
         
         $refound_products = RefoundProduct::where("type",1)
                                             ->whereColumn("state","<>","state_clone")

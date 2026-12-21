@@ -36,17 +36,17 @@ class ProductResource extends JsonResource
             "warranty_day" => $this->resource->warranty_day,
             "tax_selected" => $this->resource->tax_selected,
             "importe_iva" => $this->resource->importe_iva,
-            "created_at" => $this->resource->created_at->format("Y/m/d h:i A"),
+            "created_at" => $this->resource->created_at?->format("d/m/Y h:i A"),
             "warehouses" => $this->resource->warehouses->map(function($warehouse) {
                 return [
                     "id" => $warehouse->id,
                     "warehouse_id" => $warehouse->warehouse_id,
                     "warehouse" => [
-                        "name" => $warehouse->warehouse->name,
+                        "name" => $warehouse->warehouse?->name ?? '',
                     ],
                     "unit_id" => $warehouse->unit_id,
                     "unit" => [
-                        "name" => $warehouse->unit->name,
+                        "name" => $warehouse->unit?->name ?? '',
                     ],
                     "stock" => $warehouse->stock,
                     "umbral" => $warehouse->umbral,
@@ -69,7 +69,7 @@ class ProductResource extends JsonResource
                     ] : NULL,
                     "unit_id" => $wallet->unit_id,
                     "unit" => [
-                        "name" => $wallet->unit->name,
+                        "name" => $wallet->unit?->name ?? '',
                     ],
                     "price" => $wallet->price,
                 ];

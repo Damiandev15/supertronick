@@ -219,7 +219,7 @@ class SaleController extends Controller
         $sale_details = $request->sale_details;
         $payments = $request->payments;
         try {
-            date_default_timezone_set('America/Lima');
+            date_default_timezone_set('America/Caracas');
             DB::beginTransaction();
             $sale = Sale::create([
                 "user_id" => auth('api')->user()->id,
@@ -356,7 +356,7 @@ class SaleController extends Controller
         Gate::authorize("update",Sale::class);
         $sale = Sale::findOrFail($id);
         if($sale->state_sale == 2 && $request->state_sale == 1){
-            date_default_timezone_set('America/Lima');
+            date_default_timezone_set('America/Caracas');
             $request->request->add(["date_validation" => now()]);
         }
         $sale->update($request->all());

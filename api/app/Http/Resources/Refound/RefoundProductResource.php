@@ -43,7 +43,7 @@ class RefoundProductResource extends JsonResource
             "user_id"  => $this->resource->user_id,
             "resolution_date"  => $this->resource->resolution_date,
             "description_resolution"  => $this->resource->description_resolution,
-            "created_at" => $this->resource->created_at->format("Y/m/d h:i A"),
+            "created_at" => $this->resource->created_at?->format("d/m/Y h:i A"),
         ];
     }
 }

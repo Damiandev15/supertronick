@@ -18,7 +18,7 @@ class PurchaseDetailController extends Controller
 
         $purchase = Purchase::findOrFail($purchase_id);
         $purchase_detail = PurchaseDetail::findOrFail($purchase_detail_id);
-        date_default_timezone_set('America/Lima');
+        date_default_timezone_set('America/Caracas');
         $purchase_detail->update([
             "state" => 2,
             "user_entrega" => auth('api')->user()->id,

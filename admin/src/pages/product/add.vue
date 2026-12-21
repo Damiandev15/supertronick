@@ -327,14 +327,25 @@ definePage({ meta: { permission: 'register_product', } });
 <template>
   <div>
 
-    <div class="d-flex flex-wrap justify-space-between gap-4 mb-6">
-      <div class="d-flex flex-column justify-center">
-        <h4 class="text-h4 mb-1">
-          💻 Registrar Nuevo Producto
-        </h4>
-        <p class="text-body-1 mb-0">
-          Completa la información del producto para tu inventario
-        </p>
+    <div class="d-flex flex-wrap justify-space-between align-center gap-4 mb-6">
+      <div class="d-flex align-center gap-3">
+        <VBtn
+          icon
+          variant="tonal"
+          color="secondary"
+          :to="{ name: 'product-list' }"
+          title="Volver al listado"
+        >
+          <VIcon icon="ri-arrow-left-line" />
+        </VBtn>
+        <div class="d-flex flex-column justify-center">
+          <h4 class="text-h4 mb-1">
+            💻 Registrar Nuevo Producto
+          </h4>
+          <p class="text-body-1 mb-0">
+            Completa la información del producto para tu inventario
+          </p>
+        </div>
       </div>
     </div>
 

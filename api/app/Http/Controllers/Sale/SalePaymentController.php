@@ -30,7 +30,7 @@ class SalePaymentController extends Controller
             "debt" => $sale->debt - $sale_payment->amount, // MONTO ADEUDADO
             "paid_out" => $sale->paid_out + $sale_payment->amount, // MONTO PAGADO
         ]);
-        date_default_timezone_set('America/Lima');
+        date_default_timezone_set('America/Caracas');
         $state_payment = $sale->state_payment;
         $date_pay_complete = $sale->date_pay_complete;
         if($sale->debt == 0){
@@ -81,7 +81,7 @@ class SalePaymentController extends Controller
             "paid_out" => ($sale->paid_out - $amount_old) + $sale_payment->amount, // MONTO PAGADO
             "debt" => $sale->total - (($sale->paid_out - $amount_old) + $sale_payment->amount), // MONTO ADEUDADO
         ]);
-        date_default_timezone_set('America/Lima');
+        date_default_timezone_set('America/Caracas');
         $state_payment = $sale->state_payment;
         $date_pay_complete = $sale->date_pay_complete;
         if($sale->debt == 0){
@@ -122,7 +122,7 @@ class SalePaymentController extends Controller
             "paid_out" => ($sale->paid_out) - $sale_payment->amount, // MONTO PAGADO
             "debt" => ($sale->paid_out + $sale_payment->amount), // MONTO ADEUDADO
         ]);
-        date_default_timezone_set('America/Lima');
+        date_default_timezone_set('America/Caracas');
         $state_payment = 2;
         $date_pay_complete = null;
         if($sale->paid_out == 0){

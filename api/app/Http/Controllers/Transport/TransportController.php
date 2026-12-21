@@ -38,7 +38,7 @@ class TransportController extends Controller
     public function config() {
         $warehouses = Warehouse::where("state",1)->get();
         $units = Unit::select("id","name")->where("state",1)->get();
-        date_default_timezone_set("America/Lima");
+        date_default_timezone_set("America/Caracas");
         return response()->json([
             "warehouses" => $warehouses->map(function($warehouse) {
                 return [
@@ -122,7 +122,7 @@ class TransportController extends Controller
                 ]);
             }
         }
-        date_default_timezone_set('America/Lima');
+        date_default_timezone_set('America/Caracas');
         if($transport->state < 3 && $request->state == 3){
             $transport->update([
                 "date_salida" => now(),

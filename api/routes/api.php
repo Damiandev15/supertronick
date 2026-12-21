@@ -119,6 +119,9 @@ Route::group([
     Route::get("products/config",[ProductController::class,"config"]);
     Route::post("products/index",[ProductController::class,"index"]);
     Route::post("products/import-excel",[ProductController::class,'import_excel']);
+    Route::post("products/import-excel/parse",[ProductController::class,'import_excel_parse']);
+    Route::post("products/import-excel/batch",[ProductController::class,'import_excel_batch']);
+    Route::post("products/import-excel/rollback",[ProductController::class,'import_excel_rollback']);
     Route::post("products/{id}",[ProductController::class,'update']);
     Route::resource("products",ProductController::class);
 

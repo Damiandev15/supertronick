@@ -54,6 +54,8 @@ jobs:
                 mkdir -p storage/app/public/users storage/app/public/catalog storage/app/public/products storage/app/public/categories storage/app/public/providers &&
                 chown -R www-data:www-data storage/app/public &&
                 chmod -R 775 storage/app/public &&
+                php artisan config:clear &&
+                php artisan route:clear &&
                 php artisan migrate --force &&
                 php artisan config:cache &&
                 php artisan route:cache

@@ -35,7 +35,7 @@ class TransportResource extends JsonResource
             "importe" => $this->resource->importe,
             "igv" => $this->resource->igv,
             "description" => $this->resource->description,
-            "created_at" => $this->resource->created_at->format("Y-m-d h:i A"),
+            "created_at" => $this->resource->created_at?->format("d/m/Y h:i A"),
             "details" => $this->resource->transport_details->map(function($transport_detail) {
                 return [
                     "id" => $transport_detail->id,

@@ -38,7 +38,7 @@ class ProductController extends Controller
         $is_gift = $request->is_gift;
 
         $products = Product::filterAdvance($search,$categorie_id,$warehouse_id,$unit_id,$sucursale_id,$disponibilidad,$is_gift)
-                            ->orderBy("id","desc")
+                            ->orderBy("id","asc")
                             ->paginate(15);
 
         return response()->json([
@@ -113,6 +113,231 @@ class ProductController extends Controller
         return response()->json([
             "message" => 200
         ]);
+    }
+
+    public function import_excel_parse(Request $request) {
+        $request->validate([
+            "excel" => 'required|file|mimes:xls,xlsx,csv'
+        ]);
+
+        $sheets = Excel::toArray(new \stdClass(), $request->file("excel"));
+        $rawRows = $sheets[0] ?? [];
+        if (count($rawRows) < 2) {
+            return response()->json([
+                "error" => "El archivo Excel está vacío o no tiene filas de datos."
+            ], 422);
+        }
+
+        $headers = array_map(function ($h) {
+            $h = \Illuminate\Support\Str::slug(trim((string) $h), '_');
+            return $h;
+        }, $rawRows[0]);
+
+        $rows = [];
+        for ($i = 1; $i < count($rawRows); $i++) {
+            $row = $rawRows[$i];
+            if (!array_filter($row, fn($v) => $v !== null && trim((string) $v) !== '')) {
+                continue;
+            }
+            $assoc = [];
+            foreach ($headers as $idx => $key) {
+                if ($key !== '') {
+                    $assoc[$key] = $row[$idx] ?? null;
+                }
+            }
+            $title = trim((string) ($assoc['nombre_producto'] ?? $assoc['nombre'] ?? $assoc['producto'] ?? $assoc['title'] ?? ''));
+            $sku = trim((string) ($assoc['sku'] ?? $assoc['codigo'] ?? ''));
+            if ($title === '' && $sku === '') {
+                continue;
+            }
+            $parsePrice = static function ($val): float {
+                if ($val === null || $val === '') {
+                    return 0.0;
+                }
+                $cleaned = str_replace(['$', ',', ' '], '', (string) $val);
+
+                return is_numeric($cleaned) ? (float) $cleaned : 0.0;
+            };
+
+            $rows[] = [
+                'nombre_producto' => $title,
+                'sku' => $sku,
+                'categoria' => trim((string) ($assoc['categoria'] ?? $assoc['category'] ?? '')),
+                'almacen' => trim((string) ($assoc['almacen'] ?? $assoc['warehouse'] ?? '')),
+                'stock' => (float) ($assoc['stock'] ?? 0),
+                'umbral' => (float) ($assoc['umbral'] ?? 0),
+                'precio_bolivares' => $parsePrice($assoc['cliente_bolivares_usd'] ?? $assoc['precio_bolivares'] ?? $assoc['precio_general'] ?? $assoc['precio'] ?? 0),
+                'precio_divisas' => $parsePrice($assoc['cliente_divisas_usd'] ?? $assoc['precio_divisas'] ?? $assoc['precio_empresa'] ?? 0),
+                'precio_cashea' => $parsePrice($assoc['cliente_cashea_usd'] ?? $assoc['precio_cashea'] ?? 0),
+                'descripcion' => $assoc['descripcion'] ?? null,
+                'imagen' => $assoc['imagen'] ?? null,
+                'estado' => trim((string) ($assoc['estado'] ?? 'ACTIVO')),
+                'disponibilidad' => trim((string) ($assoc['disponibilidad'] ?? '')),
+                'dias_garantia' => (int) ($assoc['dias_de_garantia'] ?? $assoc['dias_garantia'] ?? 0),
+            ];
+        }
+
+        if (empty($rows)) {
+            return response()->json([
+                "error" => "No se encontraron filas válidas en el archivo Excel."
+            ], 422);
+        }
+
+        return response()->json([
+            "rows" => $rows,
+            "total" => count($rows),
+        ]);
+    }
+
+    public function import_excel_batch(Request $request) {
+        $rows = $request->input('rows', []);
+        $duplicateAction = $request->input('duplicate_action', 'skip'); // 'skip' | 'replace'
+
+        $createdIds = [];
+        $created = 0;
+        $updated = 0;
+        $skipped = 0;
+
+        $defaultCategory = ProductCategorie::first();
+        $defaultWarehouse = Warehouse::first();
+        $defaultSucursale = Sucursale::first();
+
+        foreach ($rows as $row) {
+            $title = trim((string) ($row['nombre_producto'] ?? ''));
+            $sku = trim((string) ($row['sku'] ?? ''));
+            if ($title === '' || $sku === '') {
+                $skipped++;
+                continue;
+            }
+
+            $category = null;
+            if (!empty($row['categoria'])) {
+                $category = ProductCategorie::where('title', 'ilike', $row['categoria'])->first();
+                if (!$category) {
+                    $category = ProductCategorie::create([
+                        'title' => $row['categoria'],
+                        'imagen' => '',
+                        'state' => 1,
+                    ]);
+                }
+            }
+            $categoryId = $category?->id ?? $defaultCategory?->id;
+            if (!$categoryId) {
+                $skipped++;
+                continue;
+            }
+
+            $warehouse = null;
+            if (!empty($row['almacen'])) {
+                $warehouse = Warehouse::where('name', 'ilike', $row['almacen'])->first();
+            }
+            $warehouseId = $warehouse?->id ?? $defaultWarehouse?->id;
+
+            $disponibilidad = 1;
+            if (\Illuminate\Support\Str::upper($row['disponibilidad'] ?? '') === 'NO ATENDER SIN STOCK') {
+                $disponibilidad = 2;
+            }
+            $state = \Illuminate\Support\Str::upper($row['estado'] ?? 'ACTIVO') === 'INACTIVO' ? 2 : 1;
+
+            $priceBolivares = (float) ($row['precio_bolivares'] ?? 0);
+            $priceDivisas = (float) ($row['precio_divisas'] ?? 0);
+            $priceCashea = (float) ($row['precio_cashea'] ?? 0);
+
+            $existing = Product::where('sku', $sku)->first();
+            if ($existing) {
+                if ($duplicateAction === 'skip') {
+                    $skipped++;
+                    continue;
+                }
+
+                $existing->update([
+                    'title' => $title,
+                    'product_categorie_id' => $categoryId,
+                    'price_general' => $priceBolivares,
+                    'price_company' => $priceDivisas,
+                    'description' => $row['descripcion'] ?? $existing->description ?? '',
+                    'imagen' => !empty($row['imagen']) ? $row['imagen'] : $existing->imagen,
+                    'disponibilidad' => $disponibilidad,
+                    'state' => $state,
+                    'warranty_day' => (int) ($row['dias_garantia'] ?? 0),
+                ]);
+
+                if ($warehouseId) {
+                    ProductWarehouse::updateOrCreate(
+                        ['product_id' => $existing->id, 'warehouse_id' => $warehouseId],
+                        ['stock' => (float) ($row['stock'] ?? 0), 'umbral' => (float) ($row['umbral'] ?? 0)]
+                    );
+                }
+
+                $this->syncWalletPrices($existing->id, $defaultSucursale?->id, $priceBolivares, $priceDivisas, $priceCashea);
+                $updated++;
+                continue;
+            }
+
+            $product = Product::create([
+                'title' => $title,
+                'sku' => $sku,
+                'imagen' => !empty($row['imagen']) ? $row['imagen'] : null,
+                'product_categorie_id' => $categoryId,
+                'price_general' => $priceBolivares,
+                'price_company' => $priceDivisas,
+                'description' => $row['descripcion'] ?? '',
+                'is_discount' => 1,
+                'max_discount' => 0,
+                'is_gift' => 1,
+                'disponibilidad' => $disponibilidad,
+                'state' => $state,
+                'warranty_day' => (int) ($row['dias_garantia'] ?? 0),
+                'tax_selected' => 1,
+                'importe_iva' => 0,
+            ]);
+
+            if ($warehouseId) {
+                ProductWarehouse::create([
+                    'product_id' => $product->id,
+                    'warehouse_id' => $warehouseId,
+                    'stock' => (float) ($row['stock'] ?? 0),
+                    'umbral' => (float) ($row['umbral'] ?? 0),
+                ]);
+            }
+
+            $this->syncWalletPrices($product->id, $defaultSucursale?->id, $priceBolivares, $priceDivisas, $priceCashea);
+            $createdIds[] = $product->id;
+            $created++;
+        }
+
+        return response()->json([
+            'created_ids' => $createdIds,
+            'created' => $created,
+            'updated' => $updated,
+            'skipped' => $skipped,
+        ]);
+    }
+
+    private function syncWalletPrices(int $productId, ?int $sucursaleId, float $priceBolivares, float $priceDivisas, float $priceCashea): void {
+        $prices = [
+            1 => $priceBolivares,
+            2 => $priceDivisas,
+            3 => $priceCashea,
+        ];
+        foreach ($prices as $typeClient => $price) {
+            if ($price > 0) {
+                ProductWallet::updateOrCreate(
+                    ['product_id' => $productId, 'type_client' => $typeClient],
+                    ['sucursale_id' => $sucursaleId, 'price' => $price]
+                );
+            }
+        }
+    }
+
+    public function import_excel_rollback(Request $request) {
+        $productIds = $request->input('product_ids', []);
+        if (!empty($productIds)) {
+            ProductWarehouse::whereIn('product_id', $productIds)->delete();
+            ProductWallet::whereIn('product_id', $productIds)->delete();
+            Product::whereIn('id', $productIds)->forceDelete();
+        }
+        return response()->json(['message' => 'Importación cancelada y productos revertidos.']);
     }
 
     public function s3_imagen(Request $request){

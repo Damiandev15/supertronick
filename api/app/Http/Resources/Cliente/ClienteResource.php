@@ -43,7 +43,7 @@ class ClienteResource extends JsonResource
             "provincia"  => $this->resource->provincia,
             "distrito"  => $this->resource->distrito,
             "address" => $this->resource->address,
-            "created_at" => $this->resource->created_at?->format("Y-m-d h:i A")
+            "created_at" => $this->resource->created_at?->format("d/m/Y h:i A")
         ];
     }
 }

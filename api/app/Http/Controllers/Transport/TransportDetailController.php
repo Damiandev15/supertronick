@@ -36,7 +36,7 @@ class TransportDetailController extends Controller
         $product_warehouse->update([
             "stock" => $product_warehouse->stock - $transport_detail->quantity,
         ]);
-        date_default_timezone_set('America/Lima');
+        date_default_timezone_set('America/Caracas');
         $transport_detail->update([
             "state" => 2,
             "user_salida" => auth('api')->user()->id,
@@ -104,7 +104,7 @@ class TransportDetailController extends Controller
                 "stock" => $product_warehouse->stock + $transport_detail->quantity,
             ]);
         }
-        date_default_timezone_set("America/Lima");
+        date_default_timezone_set("America/Caracas");
         $transport_detail->update([
             "state" => 3,
             "user_entrega" => auth('api')->user()->id,

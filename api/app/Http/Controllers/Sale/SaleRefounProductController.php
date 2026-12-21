@@ -188,7 +188,7 @@ class SaleRefounProductController extends Controller
 
                     $state_payment = 1;
                     $date_pay_complete = null;
-                    date_default_timezone_set('America/Lima');
+                    date_default_timezone_set('America/Caracas');
                     if($sale->paid_out == $SALE_TOTAL_NEW){
                         $state_payment = 3;
                         $date_pay_complete = now();
@@ -255,7 +255,7 @@ class SaleRefounProductController extends Controller
             if($refound_product->resolution_date){
                 $resolution_date = $refound_product->resolution_date;
             }else{
-                date_default_timezone_set('America/Lima');
+                date_default_timezone_set('America/Caracas');
                 if($description_resolution){
                     $resolution_date = now();
                 }

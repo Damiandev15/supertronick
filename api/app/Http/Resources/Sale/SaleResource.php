@@ -43,8 +43,8 @@ class SaleResource extends JsonResource
             "date_validation"  => $this->resource->date_validation,
             "date_pay_complete"  => $this->resource->date_pay_complete,
             "description"  => $this->resource->description,
-            "created_at" => $this->resource->created_at->format("Y-m-d h:i A"),
-            "created_at_format" => $this->resource->created_at->format("Y-m-d"),
+            "created_at" => $this->resource->created_at?->format("d/m/Y h:i A"),
+            "created_at_format" => $this->resource->created_at?->format("d/m/Y"),
             "sale_details" => $this->resource->sale_details->map(function($sale_detail) {
                 return SaleDetailResource::make($sale_detail);
             }),

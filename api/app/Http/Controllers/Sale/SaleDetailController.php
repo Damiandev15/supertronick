@@ -52,7 +52,7 @@ class SaleDetailController extends Controller
 
         $debt = $sale->debt + $sale_detail->total;
 
-        date_default_timezone_set('America/Lima');
+        date_default_timezone_set('America/Caracas');
         $state_payment = 1;
         $date_pay_complete = null;
         if($debt == 0){
@@ -149,7 +149,7 @@ class SaleDetailController extends Controller
             "state_attention" => $state_attention,
             "quantity_pending" => $request->quantity - $quantity_attend,
         ]);
-        date_default_timezone_set('America/Lima');
+        date_default_timezone_set('America/Caracas');
         $state_payment = 1;
         $date_pay_complete = null;
         if(
@@ -208,7 +208,7 @@ class SaleDetailController extends Controller
 
         $sale_detail->delete();
 
-        date_default_timezone_set('America/Lima');
+        date_default_timezone_set('America/Caracas');
         $paid_out = (float) $sale->paid_out;
         $state_payment = 1;
         $date_pay_complete = null;

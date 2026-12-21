@@ -329,6 +329,7 @@ const update = async() => {
     formData.append("sku",product.value.sku);
     formData.append("price_general",product.value.price_general);
     formData.append("price_company",product.value.price_company);
+    formData.append("price_cashea",product.value.price_cashea ?? 0);
     formData.append("description",product.value.description);
     formData.append("product_categorie_id",product.value.product_categorie_id);
     if(fileData.value.length > 0 && fileData.value[0].file){
@@ -406,6 +407,8 @@ const show = async() => {
         product.value.sku = product_selected.value.sku;
         product.value.price_general = product_selected.value.price_general;
         product.value.price_company = product_selected.value.price_company;
+        const casheaWallet = (product_selected.value.wallets || []).find(w => Number(w.type_client) === 3);
+        product.value.price_cashea = casheaWallet ? casheaWallet.price : 0;
         product.value.description = product_selected.value.description;
         product.value.product_categorie_id = product_selected.value.product_categorie_id;
         product.value.is_gift = product_selected.value.is_gift+"";
@@ -437,14 +440,25 @@ definePage({ meta: { permission: 'edit_product', } });
 <template>
   <div>
 
-    <div class="d-flex flex-wrap justify-space-between gap-4 mb-6">
-      <div class="d-flex flex-column justify-center">
-        <h4 class="text-h4 mb-1">
-          💻 Editar Producto : {{ route.params.id }}
-        </h4>
-        <p class="text-body-1 mb-0">
-          Orders placed across your update
-        </p>
+    <div class="d-flex flex-wrap justify-space-between align-center gap-4 mb-6">
+      <div class="d-flex align-center gap-3">
+        <VBtn
+          icon
+          variant="tonal"
+          color="secondary"
+          :to="{ name: 'product-list' }"
+          title="Volver al listado"
+        >
+          <VIcon icon="ri-arrow-left-line" />
+        </VBtn>
+        <div class="d-flex flex-column justify-center">
+          <h4 class="text-h4 mb-1">
+            💻 Editar Producto : {{ route.params.id }}
+          </h4>
+          <p class="text-body-1 mb-0">
+            Orders placed across your update
+          </p>
+        </div>
       </div>
     </div>
 
