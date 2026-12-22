@@ -3,6 +3,8 @@ import { downloadWithAuth } from '../../utils/download'
     const router = useRouter();
     const isProductDeleteDialogVisible = ref(false);
     const isImportExcelProductDialogVisible = ref(false);
+    const isDeleteAllProductsDialogVisible = ref(false);
+    const isDeletingAllProducts = ref(false);
     const currentPage = ref(1);
     const totalPage = ref(0);
 
@@ -109,6 +111,22 @@ const downloadExcel = () => {
 
     const importProducts = () => {
         list();
+    }
+
+    const deleteAllProducts = async () => {
+        isDeletingAllProducts.value = true;
+        try {
+            await $api("products/destroy-all", {
+                method: 'DELETE',
+            });
+            isDeleteAllProductsDialogVisible.value = false;
+            currentPage.value = 1;
+            list();
+        } catch (error) {
+            console.log(error);
+        } finally {
+            isDeletingAllProducts.value = false;
+        }
     }
 
     const addDeleteProduct = (Product) => {
@@ -279,6 +297,20 @@ const downloadExcel = () => {
                                         location="top"
                                     >
                                         Importar Productos
+                                    </VTooltip>
+                                </VBtn>
+                                <VBtn
+                                    v-if="isPermission('delete_product')"
+                                    color="error"
+                                    variant="tonal"
+                                    prepend-icon="ri-delete-bin-6-line"
+                                    @click="isDeleteAllProductsDialogVisible = true"
+                                >
+                                    <VTooltip
+                                        activator="parent"
+                                        location="top"
+                                    >
+                                        Eliminar Todos los Productos
                                     </VTooltip>
                                 </VBtn>
                             </VCol>
@@ -454,6 +486,36 @@ const downloadExcel = () => {
             </div>
         </VCard>
         <ImportExcelProduct v-model:isDialogVisible="isImportExcelProductDialogVisible" @importExcelProduct="importProducts()"></ImportExcelProduct>
+        <VDialog
+            v-model="isDeleteAllProductsDialogVisible"
+            max-width="460"
+        >
+            <VCard class="pa-4">
+                <VCardTitle class="text-h6">
+                    Eliminar todos los productos
+                </VCardTitle>
+                <VCardText>
+                    Esta acción eliminará todos los productos registrados en el sistema junto con su stock y precios asociados. ¿Deseas continuar?
+                </VCardText>
+                <VCardActions class="justify-end gap-2">
+                    <VBtn
+                        variant="tonal"
+                        color="secondary"
+                        :disabled="isDeletingAllProducts"
+                        @click="isDeleteAllProductsDialogVisible = false"
+                    >
+                        Cancelar
+                    </VBtn>
+                    <VBtn
+                        color="error"
+                        :loading="isDeletingAllProducts"
+                        @click="deleteAllProducts"
+                    >
+                        Sí, eliminar todos
+                    </VBtn>
+                </VCardActions>
+            </VCard>
+        </VDialog>
         <ProductDeleteDialog v-if="product_selected_delete && isProductDeleteDialogVisible" v-model:isDialogVisible="isProductDeleteDialogVisible" :productSelected="product_selected_delete" @deleteProduct="addDeleteProduct"></ProductDeleteDialog>
     </div>
 </template>

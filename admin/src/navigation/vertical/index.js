@@ -5,7 +5,13 @@ export default [
     permission: "all",
     icon: { icon: 'ri-pie-chart-box-line' },
   },
-  { heading: 'Accesos',permissions: ['list_role','list_user','settings','manage_currency'] },
+  {
+    title: 'Lista de Precios',
+    to: { name: 'price-list' },
+    permission: 'all',
+    icon: { icon: 'ri-price-tag-3-line' },
+  },
+  { heading: 'Accesos', permissions: ['list_role', 'list_user', 'settings', 'manage_currency'] },
   {
     title: 'Roles y Permisos',
     to: { name: 'roles-permisos' },
@@ -54,7 +60,7 @@ export default [
       },
     ],
   },
-  { heading: 'Comercial',permissions: ['list_product','register_product','register_sale','list_sale','return'] },
+  { heading: 'Comercial', permissions: ['list_product', 'register_product', 'register_sale', 'list_sale', 'return'] },
   {
     title: 'Productos',
     icon: { icon: 'ri-product-hunt-line' },
@@ -97,7 +103,7 @@ export default [
     permission: 'return',
     to: 'refound-list',
   },
-  { heading: 'Almacen',permissions: ['register_purchase','list_purchase','register_transport','list_transport','conversions','kardex'] },
+  { heading: 'Almacen', permissions: ['register_purchase', 'list_purchase', 'register_transport', 'list_transport', 'conversions', 'kardex'] },
   {
     title: 'Compras',
     icon: { icon: 'ri-box-3-line' },

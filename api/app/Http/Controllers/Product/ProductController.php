@@ -340,6 +340,21 @@ class ProductController extends Controller
         return response()->json(['message' => 'Importación cancelada y productos revertidos.']);
     }
 
+    public function destroyAll()
+    {
+        Gate::authorize("delete", Product::class);
+        DB::transaction(function () {
+            ProductWarehouse::query()->delete();
+            ProductWallet::query()->delete();
+            Product::query()->delete();
+        });
+
+        return response()->json([
+            "message" => 200,
+            "message_text" => "Todos los productos fueron eliminados correctamente.",
+        ]);
+    }
+
     public function s3_imagen(Request $request){
         $path = $request->file("imagen")->store('products', 'public');
         return response()->json([

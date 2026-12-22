@@ -185,61 +185,6 @@
               <EcommerceTopReferralSources />
             </VCol>
 
-            <VCol cols="12">
-              <VCard v-if="lowStockAlerts.length > 0">
-                <VCardTitle class="pa-5 pb-2 d-flex align-center gap-2">
-                  <VIcon
-                    icon="ri-error-warning-line"
-                    color="warning"
-                  />
-                  <span>Alertas de Stock Bajo</span>
-                  <VChip
-                    size="small"
-                    color="warning"
-                    variant="tonal"
-                    class="ms-2"
-                  >
-                    {{ lowStockAlerts.length }}
-                  </VChip>
-                </VCardTitle>
-                <VTable density="compact">
-                  <thead>
-                    <tr>
-                      <th>SKU</th>
-                      <th>Producto</th>
-                      <th>Precio</th>
-                      <th class="text-right">
-                        Stock Actual
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr
-                      v-for="item in lowStockAlerts"
-                      :key="item.id"
-                    >
-                      <td class="text-medium-emphasis">
-                        {{ item.sku || '—' }}
-                      </td>
-                      <td class="font-weight-semibold">
-                        {{ item.title }}
-                      </td>
-                      <td>{{ formatBase(item.price_general) }}</td>
-                      <td class="text-right">
-                        <VChip
-                          size="x-small"
-                          :color="Number(item.total_stock) <= 0 ? 'error' : 'warning'"
-                          variant="tonal"
-                        >
-                          {{ item.total_stock }} uds
-                        </VChip>
-                      </td>
-                    </tr>
-                  </tbody>
-                </VTable>
-              </VCard>
-            </VCol>
-
         </VRow>
     </div>
 </template>

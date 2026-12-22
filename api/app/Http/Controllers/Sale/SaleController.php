@@ -52,7 +52,7 @@ class SaleController extends Controller
 
     public function config() 
     {
-        $today = now()->format("Y/m/d");
+        $today = now()->timezone('America/Caracas')->format("d/m/Y");
         $warehouses = Warehouse::where(function ($q) {
             $q->where("state", 1)->orWhereNull("state");
         })->orderBy("id", "desc")->get();
@@ -131,7 +131,7 @@ class SaleController extends Controller
         return Excel::download(new SaleDownloadExcel($sales),"reporte_ventas_cotizacion.xlsx");
     }
 
-    public function sale_pdf($id){
+    public function sale_pdf(int $id){
         $sale = Sale::findOrFail($id);
         $pdf = Pdf::loadView('sale.pdf_sale', compact('sale'));
         return $pdf->stream('sale_'.$id.'.pdf');
