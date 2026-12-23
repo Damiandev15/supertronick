@@ -451,13 +451,6 @@ class ProductController extends Controller
     public function update(Request $request, string $id)
     {
         Gate::authorize("update",Product::class);
-        $is_product_exits = Product::where("title",$request->title)->where("id","<>",$id)->first();
-        if($is_product_exits){
-            return response()->json([
-                "message" => 403,
-                "message_text" => "EL NOMBRE DEL PRODUCTO YA EXISTE"
-            ]);
-        }
 
         $is_product_sku_exits = Product::where("sku",$request->sku)->where("id","<>",$id)->first();
         if($is_product_sku_exits){

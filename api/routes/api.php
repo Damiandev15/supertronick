@@ -2,6 +2,7 @@
  
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Accounting\AccountingController;
 use App\Http\Controllers\Kpi\KpiController;
 use App\Http\Controllers\Sale\SaleController;
 use App\Http\Controllers\User\UserController;
@@ -115,6 +116,13 @@ Route::group([
         Route::delete("service-orders/{id}", [AudioOperationsController::class, 'destroyServiceOrder']);
     });
 
+
+    Route::group(['prefix' => 'accounting'], function () {
+        Route::post('summary', [AccountingController::class, 'summary']);
+        Route::post('settings', [AccountingController::class, 'updateSettings']);
+        Route::get('pdf', [AccountingController::class, 'pdf']);
+        Route::get('excel', [AccountingController::class, 'excel']);
+    });
 
     Route::get("products/config",[ProductController::class,"config"]);
     Route::post("products/index",[ProductController::class,"index"]);

@@ -30,6 +30,9 @@ const formatUsd = amount => {
   return Number(amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
+const getTotalStock = item =>
+  (item.warehouses || []).reduce((sum, w) => sum + Number(w.stock || 0), 0)
+
 const avatarText = value => {
   if (!value)
     return ''
@@ -174,6 +177,9 @@ definePage({ meta: { permission: 'all' } })
               <th>Producto</th>
               <th>SKU</th>
               <th>Categoría</th>
+              <th class="text-center">
+                Stock
+              </th>
               <th class="text-end">
                 Cliente Bolívares
               </th>
@@ -188,7 +194,7 @@ definePage({ meta: { permission: 'all' } })
           <tbody>
             <tr v-if="isLoading">
               <td
-                colspan="6"
+                colspan="7"
                 class="text-center py-6"
               >
                 <VProgressCircular
@@ -199,7 +205,7 @@ definePage({ meta: { permission: 'all' } })
             </tr>
             <tr v-else-if="products.length === 0">
               <td
-                colspan="6"
+                colspan="7"
                 class="text-center py-6 text-medium-emphasis"
               >
                 No se encontraron productos.
@@ -240,6 +246,24 @@ definePage({ meta: { permission: 'all' } })
                 </VChip>
               </td>
               <td>{{ item.product_categorie?.name || '—' }}</td>
+              <td class="text-center">
+                <VChip
+                  v-if="Number(item.disponibilidad) === 2 || getTotalStock(item) > 0"
+                  size="small"
+                  :color="getTotalStock(item) <= 0 ? 'error' : getTotalStock(item) <= 5 ? 'warning' : 'success'"
+                  variant="tonal"
+                >
+                  {{ getTotalStock(item) }} uds
+                </VChip>
+                <VChip
+                  v-else
+                  size="small"
+                  color="info"
+                  variant="tonal"
+                >
+                  Ilimitado
+                </VChip>
+              </td>
               <td class="text-end">
                 <div class="font-weight-semibold">
                   $ {{ formatUsd(item.price_general) }}

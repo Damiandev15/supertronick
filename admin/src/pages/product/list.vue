@@ -156,6 +156,10 @@ const downloadExcel = () => {
         product_selected_delete.value = item;
     }
 
+    const getTotalStock = item => {
+        return (item.warehouses || []).reduce((sum, w) => sum + Number(w.stock || 0), 0);
+    }
+
     const avatarText = value => {
         if (!value)
             return ''
@@ -353,6 +357,9 @@ const downloadExcel = () => {
                         Stock
                     </th>
                     <th class="text-uppercase">
+                        Stock
+                    </th>
+                    <th class="text-uppercase">
                         Días de garantía
                     </th>
                     <th class="text-uppercase">
@@ -401,6 +408,26 @@ const downloadExcel = () => {
                     </td>
                     <td>
                         {{ item.product_categorie?.name || '—' }}
+                    </td>
+                    <td>
+                        <VChip
+                            v-if="Number(item.disponibilidad) === 2 || getTotalStock(item) > 0"
+                            size="small"
+                            :color="getTotalStock(item) <= 0 ? 'error' : getTotalStock(item) <= 5 ? 'warning' : 'success'"
+                            variant="tonal"
+                            class="font-weight-semibold"
+                        >
+                            {{ getTotalStock(item) }} uds
+                        </VChip>
+                        <VChip
+                            v-else
+                            size="small"
+                            color="info"
+                            variant="tonal"
+                            class="font-weight-semibold"
+                        >
+                            Ilimitado
+                        </VChip>
                     </td>
                     <td>
                         <VChip

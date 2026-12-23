@@ -1,647 +1,192 @@
 <!doctype html>
-<html class="no-js" lang="">
-
+<html lang="es">
 <head>
-  <meta charset="utf-8">
-  <title>Descargar Venta</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <style>
-        *,
-        *::before,
-        *::after {
-            box-sizing: border-box;
-        }
-
-        /**
-        Use a more readable tab size (opinionated).
-        */
-
-        :root {
-            -moz-tab-size: 4;
-            tab-size: 4;
-        }
-
-        /**
-        1. Correct the line height in all browsers.
-        2. Prevent adjustments of font size after orientation changes in iOS.
-        */
-
-        html {
-            line-height: 1.15; /* 1 */
-            -webkit-text-size-adjust: 100%; /* 2 */
-        }
-
-        /*
-        Sections
-        ========
-        */
-
-        /**
-        Remove the margin in all browsers.
-        */
-
+    <meta charset="utf-8">
+    <title>Supertronick - {{ $sale->state_sale == 1 ? 'Factura de Venta' : 'Cotización' }} #{{ $sale->id }}</title>
+    <style>
+        @page { margin: 24px 28px; }
         body {
+            font-family: DejaVu Sans, Arial, Helvetica, sans-serif;
+            font-size: 11px;
+            color: #111827;
             margin: 0;
-        }
-
-        /**
-        Improve consistency of default fonts in all browsers. (https://github.com/sindresorhus/modern-normalize/issues/3)
-        */
-
-        body {
-            font-family:
-                system-ui,
-                -apple-system, /* Firefox supports this but not yet `system-ui` */
-                'Segoe UI',
-                Roboto,
-                Helvetica,
-                Arial,
-                sans-serif,
-                'Apple Color Emoji',
-                'Segoe UI Emoji';
-        }
-
-        /*
-        Grouping content
-        ================
-        */
-
-        /**
-        1. Add the correct height in Firefox.
-        2. Correct the inheritance of border color in Firefox. (https://bugzilla.mozilla.org/show_bug.cgi?id=190655)
-        */
-
-        hr {
-            height: 0; /* 1 */
-            color: inherit; /* 2 */
-        }
-
-        /*
-        Text-level semantics
-        ====================
-        */
-
-        /**
-        Add the correct text decoration in Chrome, Edge, and Safari.
-        */
-
-        abbr[title] {
-            text-decoration: underline dotted;
-        }
-
-        /**
-        Add the correct font weight in Edge and Safari.
-        */
-
-        b,
-        strong {
-            font-weight: bolder;
-        }
-
-        /**
-        1. Improve consistency of default fonts in all browsers. (https://github.com/sindresorhus/modern-normalize/issues/3)
-        2. Correct the odd 'em' font sizing in all browsers.
-        */
-
-        code,
-        kbd,
-        samp,
-        pre {
-            font-family:
-                ui-monospace,
-                SFMono-Regular,
-                Consolas,
-                'Liberation Mono',
-                Menlo,
-                monospace; /* 1 */
-            font-size: 1em; /* 2 */
-        }
-
-        /**
-        Add the correct font size in all browsers.
-        */
-
-        small {
-            font-size: 80%;
-        }
-
-        /**
-        Prevent 'sub' and 'sup' elements from affecting the line height in all browsers.
-        */
-
-        sub,
-        sup {
-            font-size: 75%;
-            line-height: 0;
-            position: relative;
-            vertical-align: baseline;
-        }
-
-        sub {
-            bottom: -0.25em;
-        }
-
-        sup {
-            top: -0.5em;
-        }
-
-        /*
-        Tabular data
-        ============
-        */
-
-        /**
-        1. Remove text indentation from table contents in Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=999088, https://bugs.webkit.org/show_bug.cgi?id=201297)
-        2. Correct table border color inheritance in all Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=935729, https://bugs.webkit.org/show_bug.cgi?id=195016)
-        */
-
-        table {
-            text-indent: 0; /* 1 */
-            border-color: inherit; /* 2 */
-        }
-
-        /*
-        Forms
-        =====
-        */
-
-        /**
-        1. Change the font styles in all browsers.
-        2. Remove the margin in Firefox and Safari.
-        */
-
-        button,
-        input,
-        optgroup,
-        select,
-        textarea {
-            font-family: inherit; /* 1 */
-            font-size: 100%; /* 1 */
-            line-height: 1.15; /* 1 */
-            margin: 0; /* 2 */
-        }
-
-        /**
-        Remove the inheritance of text transform in Edge and Firefox.
-        1. Remove the inheritance of text transform in Firefox.
-        */
-
-        button,
-        select { /* 1 */
-            text-transform: none;
-        }
-
-        /**
-        Correct the inability to style clickable types in iOS and Safari.
-        */
-
-        button,
-        [type='button'],
-        [type='reset'],
-        [type='submit'] {
-            -webkit-appearance: button;
-        }
-
-        /**
-        Remove the inner border and padding in Firefox.
-        */
-
-        ::-moz-focus-inner {
-            border-style: none;
             padding: 0;
         }
-
-        /**
-        Restore the focus styles unset by the previous rule.
-        */
-
-        :-moz-focusring {
-            outline: 1px dotted ButtonText;
+        .header {
+            width: 100%;
+            border-bottom: 3px solid #65D01E;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
         }
-
-        /**
-        Remove the additional ':invalid' styles in Firefox.
-        See: https://github.com/mozilla/gecko-dev/blob/2f9eacd9d3d995c937b4251a5557d95d494c9be1/layout/style/res/forms.css#L728-L737
-        */
-
-        :-moz-ui-invalid {
-            box-shadow: none;
+        .brand {
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            color: #111827;
         }
-
-        /**
-        Remove the padding so developers are not caught out when they zero out 'fieldset' elements in all browsers.
-        */
-
-        legend {
-            padding: 0;
+        .tag {
+            font-size: 9px;
+            font-weight: bold;
+            color: #3f8f0f;
+            letter-spacing: 1px;
+            margin-top: 2px;
         }
-
-        /**
-        Add the correct vertical alignment in Chrome and Firefox.
-        */
-
-        progress {
-            vertical-align: baseline;
+        .doc-num {
+            font-size: 16px;
+            font-weight: bold;
+            color: #111827;
         }
-
-        /**
-        Correct the cursor style of increment and decrement buttons in Safari.
-        */
-
-        ::-webkit-inner-spin-button,
-        ::-webkit-outer-spin-button {
-            height: auto;
+        .meta {
+            font-size: 10px;
+            color: #6b7280;
+            margin-top: 2px;
         }
-
-        /**
-        1. Correct the odd appearance in Chrome and Safari.
-        2. Correct the outline style in Safari.
-        */
-
-        [type='search'] {
-            -webkit-appearance: textfield; /* 1 */
-            outline-offset: -2px; /* 2 */
+        .info-box {
+            width: 100%;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 10px 12px;
+            margin-bottom: 16px;
         }
-
-        /**
-        Remove the inner padding in Chrome and Safari on macOS.
-        */
-
-        ::-webkit-search-decoration {
-            -webkit-appearance: none;
+        .info-box td {
+            font-size: 10.5px;
+            padding: 2px 6px;
         }
-
-        /**
-        1. Correct the inability to style clickable types in iOS and Safari.
-        2. Change font properties to 'inherit' in Safari.
-        */
-
-        ::-webkit-file-upload-button {
-            -webkit-appearance: button; /* 1 */
-            font: inherit; /* 2 */
+        .info-label {
+            color: #6b7280;
+            font-weight: bold;
         }
-
-        /*
-        Interactive
-        ===========
-        */
-
-        /*
-        Add the correct display in Chrome and Safari.
-        */
-
-        summary {
-            display: list-item;
+        table.items {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 18px;
         }
-            </style>
-        <style>
-            body {
-        font-size: 13px;
+        table.items th {
+            background: #f8fafc;
+            color: #6b7280;
+            font-size: 9.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 8px 6px;
+            border-top: 1px solid #e5e7eb;
+            border-bottom: 2px solid #e5e7eb;
+            text-align: left;
         }
-
-        table {
-        width: 100%;
-        border-collapse: collapse;
+        table.items th.center, table.items td.center { text-align: center; }
+        table.items th.right, table.items td.right { text-align: right; }
+        table.items td {
+            padding: 8px 6px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 10.5px;
         }
-
-        table tr td {
-        padding: 0;
+        .totals-wrap {
+            width: 100%;
+            margin-top: 8px;
         }
-
-        table tr td:last-child {
-        text-align: right;
+        table.totals {
+            width: 260px;
+            float: right;
+            border-collapse: collapse;
         }
-
-        .bold {
-        font-weight: bold;
+        table.totals td {
+            padding: 4px 6px;
+            font-size: 10.5px;
         }
-
-        .right {
-        text-align: right;
+        table.totals tr.grand td {
+            border-top: 2px solid #111827;
+            padding-top: 7px;
+            font-size: 13px;
+            font-weight: bold;
         }
-
-        .large {
-        font-size: 1.2em;
+        .note {
+            margin-top: 28px;
+            padding-top: 10px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 9.5px;
+            color: #6b7280;
+            text-align: center;
         }
-
-        .total {
-        font-weight: bold;
-        color: #fb7578;
-        }
-
-        .logo-container {
-        margin: 20px 0 30px 0;
-        }
-
-        .invoice-info-container {
-        font-size: 0.875em;
-        }
-        .invoice-info-container td {
-        padding: 4px 0;
-        }
-
-        .client-name {
-        font-size: 1.5em;
-        vertical-align: top;
-        }
-
-        .line-items-container {
-        margin: 15px 0;
-        font-size: 0.875em;
-        }
-
-        .line-items-container th {
-        text-align: left;
-        color: #999;
-        border-bottom: 2px solid #ddd;
-        padding: 10px 0 15px 0;
-        font-size: 0.75em;
-        text-transform: uppercase;
-        }
-
-        .line-items-container th:last-child {
-        text-align: right;
-        }
-
-        .line-items-container td {
-        padding: 5px 0;
-        }
-
-        /* .line-items-container tbody tr:first-child td {
-        padding-top: 10px;
-        } */
-
-        .line-items-container.has-bottom-border tbody tr:last-child td {
-        padding-bottom: 25px;
-        border-bottom: 2px solid #ddd;
-        }
-
-        .line-items-container.has-bottom-border {
-        margin-bottom: 0;
-        }
-
-        .line-items-container th.heading-quantity {
-        width: 50px;
-        }
-        .line-items-container th.heading-price {
-        text-align: right;
-        width: 100px;
-        }
-        .line-items-container th.heading-subtotal {
-        width: 100px;
-        }
-
-        .payment-info {
-        width: 38%;
-        font-size: 0.75em;
-        line-height: 1.5;
-        }
-
-        .footer {
-        margin-top: 30px;
-        }
-
-        .footer-thanks {
-        font-size: 1.125em;
-        }
-
-        .footer-thanks img {
-        display: inline-block;
-        position: relative;
-        top: 1px;
-        width: 16px;
-        margin-right: 4px;
-        }
-
-        .footer-info {
-        float: right;
-        margin-top: 5px;
-        font-size: 0.75em;
-        color: #ccc;
-        }
-
-        .footer-info span {
-        padding: 0 5px;
-        color: black;
-        }
-
-        .footer-info span:last-child {
-        padding-right: 0;
-        }
-
-        .page-container {
-        display: none;
-        }
-        .page-break {
-            page-break-after: always;
-        }
-
-        .number-clausulas{
-            /* display: -webkit-inline-box;
-            display: -webkit-box; */
-        }
-        .number-clausulas p{
-            margin: 0;
-            text-align: justify;
-            font-size: 0.76rem; /*0.68rem*/;
-        }
-        .number-clausulas strong{
-            float: left;
-            font-size: 0.76rem; /*0.68rem*/;
-        }
-        .number-clausulas ul li{
-            font-size: 0.76rem; /*0.68rem*/;
-        }
-        .place-date{
-            text-align: right;
-        }
-        .place-date p{
-            /* font-size: small; */
-            font-size: 0.6rem;
-        }
-  </style>
+    </style>
 </head>
 <body>
+    <table class="header">
+        <tr>
+            <td>
+                <div class="brand">SUPERTRONICK</div>
+                <div class="tag">ELITE SOUND • {{ $sale->state_sale == 1 ? 'FACTURA DE VENTA' : 'COTIZACIÓN' }}</div>
+                <div class="meta">supertronick.com</div>
+            </td>
+            <td style="text-align: right; vertical-align: top;">
+                <div class="doc-num">N° {{ str_pad($sale->id, 6, '0', STR_PAD_LEFT) }}</div>
+                <div class="meta">Fecha: {{ $sale->created_at?->format('d/m/Y h:i A') }}</div>
+            </td>
+        </tr>
+    </table>
 
-<div class="web-container">
+    <table class="info-box">
+        <tr>
+            <td><span class="info-label">Cliente:</span> {{ $sale->client?->full_name ?? '—' }}</td>
+            <td><span class="info-label">Cédula:</span> {{ $sale->client?->n_document ?? '—' }}</td>
+            <td><span class="info-label">Teléfono:</span> {{ $sale->client?->phone ?? '—' }}</td>
+        </tr>
+    </table>
 
-  <!-- See invoice.html! It is injected here... -->
-  <div class="page-container">
-    Page
-    <span class="page"></span>
-    of
-    <span class="pages"></span>
-  </div>
-
-  <div class="logo-container">
-    <table>
-        <tbody>
+    <table class="items">
+        <thead>
             <tr>
-                <td style="padding: 0 !important;border-bottom:none;">
-                    <img
-                        style="height: 75px;background:black;"
-                        src="{{ public_path('laravest.png') }}"
-                    >
-                </td>
-                
-                <td style="padding: 0 !important;border-bottom:none;">
-                    N° {{$sale->state_sale == 1 ? 'VENTA' : 'COTIZACION'}}: <strong>#{{$sale->id}}</strong>
-                    <br>
-                    <img
-                        style="width:130px;background:black;"
-                        src="{{ public_path('laravest.png') }}"
-                    >
-                    <br>
-                    <small>https://www.laravest.com/</small>
-                    <br>
-                    <small>echodeveloper960@gmail.com</small>
-                </td>
+                <th>Producto</th>
+                <th class="center">Cant.</th>
+                <th class="right">P. Unit (USD)</th>
+                <th class="right">Total (USD)</th>
             </tr>
+        </thead>
+        <tbody>
+            @foreach ($sale->sale_details as $detail)
+                <tr>
+                    <td>{{ $detail->product?->title ?? 'Producto eliminado' }}</td>
+                    <td class="center">{{ $detail->quantity }}</td>
+                    <td class="right">$ {{ number_format($detail->price_unit, 2) }}</td>
+                    <td class="right"><strong>$ {{ number_format($detail->total, 2) }}</strong></td>
+                </tr>
+            @endforeach
         </tbody>
     </table>
-  </div>
-  <div style="clear:both;"></div>
-  <table class="invoice-info-container">
-    <tr>
-        <td>
-          N° {{$sale->state_sale == 1 ? 'VENTA' : 'COTIZACION'}}: <strong>#{{$sale->id}}</strong>
-        </td>
 
-        <td>
-          FECHA CONTRATO: {{$sale->created_at->format("Y/m/d")}}
-        </td>
-    </tr>
-    <div class="" style="display: block;width:100%;border:1px solid black;height:1px;"></div>
-    <tr>
-      <td class="">
-        <b>Datos del cliente: </b>
-        <br>
-        <br>
-        CLIENTE: {{$sale->client->full_name}}
-            <br>
-            DEPART./PROVINCIA CLIENTE: <strong>{{$sale->client->region}}/{{$sale->client->provincia}}/{{$sale->client->distrito}}</strong>
-      </td>
-      <td>
-        {{$sale->client->type_document}}:  {{$sale->client->n_document}}
-      </td>
-    </tr>
-    <tr>
-        <td>TIPO CLIENTE: {{ match((int) ($sale->client?->type_client ?? $sale->type_client)) { 1 => 'CLIENTE BOLIVARES', 2 => 'CLIENTE DIVISAS', 3 => 'CLIENTE CASHEA', default => 'CLIENTE' } }}</td>
-        <td>TELÉFONO: {{$sale->client->phone}}</td>
-    </tr>
-    <div class="" style="display: block;width:100%;border:1px solid black;height:1px;"></div>
-    <tr>
-        <td>
-            DIRECCIÓN: <strong>{{$sale->sucursale->address}}</strong>
-            <br>
-            SUCURSAL DE ATENCION: <strong>{{$sale->sucursale->name}}</strong>
-        </td>
-        <td></td>
-    </tr>
-    <div class="" style="display: block;width:100%;border:1px solid black;height:1px;"></div>
-    <tr>
-        <td>
-         VENDEDOR: <strong> {{$sale->user->name.' '.$sale->user->surname}}</strong>
-        </td>
-        <td>
-            TELÉFONO: {{$sale->user->phone}}
-        </td>
-    </tr>
-
-  </table>
-
-  <table class="line-items-container">
-    <thead>
-      <tr>
-        <th class="heading-quantity">Qty</th>
-        <th class="heading-description">Descripción</th>
-        <th class="heading-price">Subtotal</th>
-        <th class="heading-subtotal">Total</th>
-      </tr>
-    </thead>
-    @php
-      $currencySetting = \App\Models\Config\CurrencySetting::current();
-      $isVes = $currencySetting->base_currency === 'VES';
-      $currSym = $isVes ? 'Bs.' : '$';
-      $bcvRate = (float) $currencySetting->effectiveRate();
-      $fmtConv = function($amount) use ($isVes, $bcvRate) {
-        $val = (float) $amount;
-        if ($isVes) {
-          $usd = $bcvRate > 0 ? $val / $bcvRate : 0;
-          return '$ ' . number_format($usd, 2, ',', '.');
-        }
-        return 'Bs. ' . number_format($val * $bcvRate, 2, ',', '.');
-      };
-    @endphp
-    <tbody>
-        @foreach ($sale->sale_details as $sale_detail)
+    <div class="totals-wrap">
+        <table class="totals">
             <tr>
-                <td>{{$sale_detail->quantity}}</td>
-                <td>
-                    {{$sale_detail->product->title}}<br>
-                    Categoria: {{$sale_detail->product->product_categorie->title}}<br>
-                    Descripción: {{$sale_detail->description}}
-                </td>
-                <td class="right">{{$currSym}} {{number_format($sale_detail->subtotal, 2, ',', '.')}}</td>
-                <td class="bold">{{$currSym}} {{number_format($sale_detail->total, 2, ',', '.')}}</td>
+                <td>Subtotal</td>
+                <td style="text-align: right;">$ {{ number_format($sale->subtotal, 2) }}</td>
             </tr>
-        @endforeach
-    </tbody>
-  </table>
-
-
-  <table class="line-items-container has-bottom-border">
-    <thead>
-      <tr>
-        <th>Metodo de Pago</th>
-        <th>Fecha Entrega</th>
-        <th>Información de Pago</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td class="payment-info">
-            <div>
-                METODO DE PAGO: <strong> 
-                    @if ($sale->first_payment)
-                        {{$sale->first_payment->method_payment}}  {{$currSym}} {{number_format($sale->first_payment->amount, 2, ',', '.')}}
-                    @endif
-                </strong>
-            </div>
-        </td>
-        <td class="large">{{$sale->date_validation ? Carbon\Carbon::parse($sale->date_validation)->format("Y/m/d h:i A") : NULL}}</td>
-
-        <td class="payment-info">
-            <div class="large total">
-                TOTAL: {{$currSym}} {{number_format($sale->total, 2, ',', '.')}}
-                <br>
-                <span style="font-size: 11px; color: #555;">≈ {{$fmtConv($sale->total)}} (Tasa BCV: {{number_format($bcvRate, 2, ',', '.')}})</span>
-                <br>
-                DESCUENTO: - {{$currSym}} {{number_format($sale->discount, 2, ',', '.')}}
-            </div>
-            <div>
-              ADELANTADO: <strong>{{$currSym}} {{number_format($sale->paid_out, 2, ',', '.')}}</strong>
-            </div>
-            <div>
-              SALDO: <strong>{{$currSym}} {{number_format($sale->debt, 2, ',', '.')}}</strong>
-            </div>
-        </td>
-    </tbody>
-  </table>
-
-    <div class="footer" style="margin-top: 24px; border-top: 1px solid #ddd; padding-top: 14px; display: table; width: 100%;">
-        <div class="footer-info" style="display: table-cell; vertical-align: middle;">
-            <span style="font-size: 12px;"><strong>ANOTACIONES FINALES:</strong> {{$sale->description ?: 'Gracias por su compra en Supertronick — Elite Sound.'}}</span>
-            <br><br>
-            <span style="font-size: 11px; color: #555;">Escanea el código QR para visitar nuestro catálogo digital en <strong>https://supertronick.com</strong></span>
-        </div>
-        <div style="display: table-cell; width: 110px; text-align: right; vertical-align: middle;">
-            <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=https%3A%2F%2Fsupertronick.com" alt="QR Supertronick" style="width: 96px; height: 96px; border: 1px solid #ccc; padding: 4px; border-radius: 6px;">
-        </div>
+            @if ($sale->discount > 0)
+                <tr>
+                    <td>Descuento</td>
+                    <td style="text-align: right;">- $ {{ number_format($sale->discount, 2) }}</td>
+                </tr>
+            @endif
+            <tr class="grand">
+                <td>TOTAL USD</td>
+                <td style="text-align: right;">$ {{ number_format($sale->total, 2) }}</td>
+            </tr>
+            @if ($sale->state_sale == 1)
+                <tr>
+                    <td>Pagado</td>
+                    <td style="text-align: right;">$ {{ number_format($sale->paid_out, 2) }}</td>
+                </tr>
+                @if ($sale->debt > 0)
+                    <tr>
+                        <td style="color: #dc2626;">Saldo pendiente</td>
+                        <td style="text-align: right; color: #dc2626;">$ {{ number_format($sale->debt, 2) }}</td>
+                    </tr>
+                @endif
+            @endif
+        </table>
+        <div style="clear: both;"></div>
     </div>
 
-</div>
-
-
-</body></html>
+    <div class="note">
+        Gracias por preferir a <strong>Supertronick</strong> — supertronick.com
+    </div>
+</body>
+</html>

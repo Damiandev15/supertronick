@@ -20,6 +20,7 @@ declare module 'vue-router/auto-routes' {
   export interface RouteNamedMap {
     'root': RouteRecordInfo<'root', '/', Record<never, never>, Record<never, never>>,
     '$error': RouteRecordInfo<'$error', '/:error(.*)', { error: ParamValue<true> }, { error: ParamValue<false> }>,
+    'accounting': RouteRecordInfo<'accounting', '/accounting', Record<never, never>, Record<never, never>>,
     'audio-quotes': RouteRecordInfo<'audio-quotes', '/audio/quotes', Record<never, never>, Record<never, never>>,
     'audio-service-orders': RouteRecordInfo<'audio-service-orders', '/audio/service-orders', Record<never, never>, Record<never, never>>,
     'audio-warranties': RouteRecordInfo<'audio-warranties', '/audio/warranties', Record<never, never>, Record<never, never>>,

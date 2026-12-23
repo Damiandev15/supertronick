@@ -11,6 +11,12 @@ export default [
     permission: 'all',
     icon: { icon: 'ri-price-tag-3-line' },
   },
+  {
+    title: 'Contabilidad',
+    to: { name: 'accounting' },
+    permission: 'super_admin_only',
+    icon: { icon: 'ri-money-dollar-circle-line' },
+  },
   { heading: 'Accesos', permissions: ['list_role', 'list_user', 'settings', 'manage_currency'] },
   {
     title: 'Roles y Permisos',

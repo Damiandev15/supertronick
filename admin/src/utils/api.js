@@ -31,24 +31,36 @@ function isTokenExpired(token) {
   return decodedToken.exp < currentTime; // Retorna true si el token ha expirado
 }
 
+function redirectToLogin() {
+  localStorage.removeItem('token')
+  localStorage.removeItem('user')
+  if (window.location.pathname !== '/login')
+    window.location.replace('/login')
+}
+
 export const $api = ofetch.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
-  async onRequest(response) {
-    const accessToken = localStorage.getItem("token");//useCookie('accessToken').value
-    if(isTokenExpired(accessToken) && response.request != "auth/login"){
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      alert("EL TOKEN A EXPIRADO , INGRESE NUEVAMENTE");
-      setTimeout(() => {
-        window.location.reload();
-      }, 50);
+  async onRequest(context) {
+    const accessToken = localStorage.getItem('token')
+    const reqUrl = String(context.request || '')
+    const isAuthRequest = reqUrl.includes('auth/login')
+
+    if (!isAuthRequest && accessToken && isTokenExpired(accessToken)) {
+      redirectToLogin()
+
+      return
     }
-    let options = response.options;
+
     if (accessToken) {
-      options.headers = {
-        ...options.headers,
+      context.options.headers = {
+        ...context.options.headers,
         Authorization: `Bearer ${accessToken}`,
       }
     }
+  },
+  async onResponseError({ response }) {
+    const reqUrl = String(response?.url || '')
+    if (response?.status === 401 && !reqUrl.includes('auth/login'))
+      redirectToLogin()
   },
 })
